@@ -1,4 +1,7 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE, DEFAULT_AVATAR, DEMO_SHOP_ITEMS, DEMO_QUESTS } from './config.js';
+import {
+  SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE, DEFAULT_AVATAR,
+  DEMO_SHOP_ITEMS, DEMO_QUESTS, DEFAULT_WEEKLY_LIMITS, getBehavior,
+} from './config.js';
 
 const DEMO_CLASS = {
   id: 'demo-class-1',
@@ -26,10 +29,13 @@ function demoStorage() {
       if (!data.point_transactions) data.point_transactions = [];
       if (!data.inventory) data.inventory = [];
       if (!data.quest_progress) data.quest_progress = [];
+      if (!data.class.point_settings) {
+        data.class.point_settings = { weekly_limits: { ...DEFAULT_WEEKLY_LIMITS } };
+      }
       return data;
     }
     const data = {
-      class: DEMO_CLASS,
+      class: { ...DEMO_CLASS, point_settings: { weekly_limits: { ...DEFAULT_WEEKLY_LIMITS } } },
       students: DEMO_STUDENTS.map((s) => ({ ...s, equipped_items: {}, is_active: true })),
       sessions: [],
       records: [],
@@ -65,6 +71,89 @@ function applyPointsDemo(studentId, amount) {
   const s = data.students.find((x) => x.id === studentId);
   if (s) s.total_points = Math.max(0, s.total_points + amount);
   store.save(data);
+}
+
+export function getWeekStartISO(date = new Date()) {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+export function todayStartISO() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+function countCreditedWeeklyDemo(data, studentId, behaviorId) {
+  const weekStart = getWeekStartISO();
+  return data.point_transactions.filter(
+    (t) => t.student_id === studentId
+      && t.behavior_id === behaviorId
+      && t.counted_for_points !== false
+      && t.created_at >= weekStart
+  ).length;
+}
+
+export async function getWeeklyLimits(classId) {
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    const limits = load().class.point_settings?.weekly_limits || { ...DEFAULT_WEEKLY_LIMITS };
+    return { ...DEFAULT_WEEKLY_LIMITS, ...limits };
+  }
+  const { data } = await supabase.from('classes').select('point_settings').eq('id', classId).single();
+  return { ...DEFAULT_WEEKLY_LIMITS, ...(data?.point_settings?.weekly_limits || {}) };
+}
+
+export async function setWeeklyLimits(classId, limits) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    data.class.point_settings = { weekly_limits: { ...limits } };
+    store.save(data);
+    return limits;
+  }
+  const { data, error } = await supabase
+    .from('classes')
+    .update({ point_settings: { weekly_limits: limits } })
+    .eq('id', classId)
+    .select('point_settings')
+    .single();
+  if (error) throw error;
+  return data.point_settings.weekly_limits;
+}
+
+export async function getTodayBehaviorCounts(classId, studentIds) {
+  const todayStart = todayStartISO();
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    const txs = load().point_transactions.filter(
+      (t) => t.class_id === classId && t.created_at >= todayStart && t.behavior_id
+    );
+    const map = {};
+    studentIds.forEach((id) => { map[id] = {}; });
+    txs.forEach((t) => {
+      if (!map[t.student_id]) map[t.student_id] = {};
+      map[t.student_id][t.behavior_id] = (map[t.student_id][t.behavior_id] || 0) + 1;
+    });
+    return map;
+  }
+  const { data, error } = await supabase
+    .from('point_transactions')
+    .select('student_id, behavior_id')
+    .eq('class_id', classId)
+    .gte('created_at', todayStart)
+    .not('behavior_id', 'is', null);
+  if (error) throw error;
+  const map = {};
+  (data || []).forEach((t) => {
+    if (!map[t.student_id]) map[t.student_id] = {};
+    map[t.student_id][t.behavior_id] = (map[t.student_id][t.behavior_id] || 0) + 1;
+  });
+  return map;
 }
 
 // --- Classes ---
@@ -162,31 +251,140 @@ export async function createStudent(classId, name, studentCode) {
 }
 
 // --- Points ---
-export async function addPointTransaction(studentId, classId, amount, reason, category = 'manual') {
+export async function addPointTransaction(studentId, classId, amount, reason, category = 'manual', extra = {}) {
   if (DEMO_MODE) {
     const store = demoStorage();
     const data = store.load();
     const tx = {
-      id: `pt${Date.now()}`,
+      id: `pt${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       student_id: studentId,
       class_id: classId,
       amount,
       reason,
       category,
+      behavior_id: extra.behavior_id || null,
+      note: extra.note || null,
+      counted_for_points: extra.counted_for_points !== false,
       created_at: new Date().toISOString(),
     };
     data.point_transactions.unshift(tx);
-    applyPointsDemo(studentId, amount);
+    if (tx.counted_for_points && amount !== 0) applyPointsDemo(studentId, amount);
     store.save(data);
     return tx;
   }
   const { data, error } = await supabase
     .from('point_transactions')
-    .insert({ student_id: studentId, class_id: classId, amount, reason, category })
+    .insert({
+      student_id: studentId,
+      class_id: classId,
+      amount,
+      reason,
+      category,
+      behavior_id: extra.behavior_id || null,
+      note: extra.note || null,
+      counted_for_points: extra.counted_for_points !== false,
+    })
     .select()
     .single();
   if (error) throw error;
   return data;
+}
+
+/**
+ * Ghi nhận hành vi cộng/trừ điểm — kiểm tra giới hạn tuần cho hành vi lặp
+ */
+export async function applyBehavior(studentId, classId, behaviorId, note = '') {
+  const behavior = getBehavior(behaviorId);
+  if (!behavior) throw new Error('Hành vi không hợp lệ');
+  if (behavior.requireReason && !note.trim()) {
+    throw new Error('Vi phạm nặng cần ghi lý do cụ thể');
+  }
+
+  let amount = behavior.amount;
+  let countedForPoints = true;
+
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    if (behavior.repeatable && behavior.amount > 0) {
+      const limits = data.class.point_settings?.weekly_limits || DEFAULT_WEEKLY_LIMITS;
+      const max = limits[behaviorId];
+      if (max != null) {
+        const used = countCreditedWeeklyDemo(data, studentId, behaviorId);
+        if (used >= max) {
+          amount = 0;
+          countedForPoints = false;
+        }
+      }
+    }
+  } else {
+    const limits = await getWeeklyLimits(classId);
+    if (behavior.repeatable && behavior.amount > 0 && limits[behaviorId] != null) {
+      const weekStart = getWeekStartISO();
+      const { count, error: countErr } = await supabase
+        .from('point_transactions')
+        .select('*', { count: 'exact', head: true })
+        .eq('student_id', studentId)
+        .eq('behavior_id', behaviorId)
+        .eq('counted_for_points', true)
+        .gte('created_at', weekStart);
+      if (countErr) throw countErr;
+      if ((count ?? 0) >= limits[behaviorId]) {
+        amount = 0;
+        countedForPoints = false;
+      }
+    }
+  }
+
+  const reason = note.trim()
+    ? `${behavior.label}: ${note.trim()}`
+    : behavior.label;
+
+  const tx = await addPointTransaction(studentId, classId, amount, reason, behavior.category, {
+    behavior_id: behaviorId,
+    note: note.trim() || null,
+    counted_for_points: countedForPoints,
+  });
+
+  return { tx, behavior, amount, countedForPoints };
+}
+
+export async function undoPointTransaction(txId) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const idx = data.point_transactions.findIndex((t) => t.id === txId);
+    if (idx === -1) throw new Error('Không tìm thấy giao dịch');
+    const tx = data.point_transactions[idx];
+    if (tx.counted_for_points && tx.amount !== 0) {
+      applyPointsDemo(tx.student_id, -tx.amount);
+    }
+    data.point_transactions.splice(idx, 1);
+    store.save(data);
+    return tx;
+  }
+  const { data: tx, error: fetchErr } = await supabase
+    .from('point_transactions')
+    .select('*')
+    .eq('id', txId)
+    .single();
+  if (fetchErr || !tx) throw new Error('Không tìm thấy giao dịch');
+
+  if (tx.counted_for_points && tx.amount !== 0) {
+    const { data: student } = await supabase.from('students').select('total_points').eq('id', tx.student_id).single();
+    await supabase.from('students').update({
+      total_points: Math.max(0, student.total_points - tx.amount),
+      updated_at: new Date().toISOString(),
+    }).eq('id', tx.student_id);
+  }
+
+  const { error } = await supabase.from('point_transactions').delete().eq('id', txId);
+  if (error) throw error;
+  return tx;
+}
+
+export async function deletePointTransaction(txId) {
+  return undoPointTransaction(txId);
 }
 
 export async function getPointHistory(studentId, limit = 30) {
@@ -204,6 +402,23 @@ export async function getPointHistory(studentId, limit = 30) {
     .limit(limit);
   if (error) throw error;
   return data || [];
+}
+
+export async function getClassPointHistory(classId, limit = 50) {
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    return load().point_transactions
+      .filter((t) => t.class_id === classId)
+      .slice(0, limit);
+  }
+  const { data, error } = await supabase
+    .from('point_transactions')
+    .select('*, students(name)')
+    .eq('class_id', classId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data || []).map((t) => ({ ...t, student_name: t.students?.name }));
 }
 
 // --- Attendance ---

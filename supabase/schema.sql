@@ -25,6 +25,7 @@ create table classes (
   name          text not null,
   class_code    text not null unique,          -- mã lớp cho học sinh truy cập
   school_year   text,
+  point_settings jsonb not null default '{"weekly_limits":{"speak_up":10,"active":10}}'::jsonb,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
@@ -107,13 +108,19 @@ create table point_transactions (
   id          uuid primary key default gen_random_uuid(),
   student_id  uuid not null references students(id) on delete cascade,
   class_id    uuid not null references classes(id) on delete cascade,
-  amount      int not null,                    -- dương = thưởng, âm = phạt
+  amount      int not null,                    -- điểm thực tế cộng/trừ (0 nếu vượt giới hạn tuần)
   reason      text not null,
   category    point_category not null default 'manual',
-  quest_id    uuid,                            -- FK thêm sau khi tạo quests
+  behavior_id text,                            -- ID hành vi từ catalog (speak_up, chat_private...)
+  note        text,                            -- lý do bổ sung (vi phạm nặng)
+  counted_for_points boolean not null default true,
+  quest_id    uuid,
   created_by  uuid references auth.users(id),
   created_at  timestamptz not null default now()
 );
+
+create index point_transactions_behavior_idx
+  on point_transactions(student_id, behavior_id, created_at desc);
 
 create index point_transactions_student_idx
   on point_transactions(student_id, created_at desc);

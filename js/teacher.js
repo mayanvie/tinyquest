@@ -1,9 +1,10 @@
 import {
   initDb, getStudents, getOrCreateSession, getAttendanceForSession, setAttendance,
-  addPointTransaction, getQuests, createQuest, completeQuestForStudent,
+  getQuests, createQuest, completeQuestForStudent,
   getShopItems, saveShopItem, deleteShopItem, createStudent,
 } from './db.js';
-import { QUICK_POINT_ACTIONS, ITEM_CATEGORIES } from './config.js';
+import { ITEM_CATEGORIES } from './config.js';
+import { initPointsUI, renderPointsPage } from './points-ui.js';
 import {
   requireTeacher, todayISO, showToast, escapeHtml, isDemoModeBadge, clearSession, formatDate,
 } from './app.js';
@@ -28,6 +29,11 @@ let currentView = 'attendance';
 
 await initDb();
 await loadStudents();
+initPointsUI({
+  cls,
+  students,
+  onStudentsReload: loadStudents,
+});
 initShell();
 renderView(location.hash.slice(1) || 'attendance');
 
@@ -44,6 +50,7 @@ document.getElementById('nav-toggle').addEventListener('click', () => {
 
 async function loadStudents() {
   students = await getStudents(cls.id);
+  return students;
 }
 
 function initShell() {
@@ -185,63 +192,9 @@ async function markAllPresent() {
 }
 
 // ─── ĐIỂM SỐ ───
-function renderPoints(root) {
-  root.innerHTML = `<div class="student-grid" id="pts-grid"></div><div id="pts-actions-panel" class="actions-panel hidden"></div>`;
-  paintPointsGrid();
-}
-
-function paintPointsGrid() {
-  const grid = document.getElementById('pts-grid');
-  grid.innerHTML = students.map((s) => `
-    <div class="student-mini-card" data-sid="${s.id}" data-mode="pts">
-      <div class="mini-av" id="av-pts-${s.id}"></div>
-      <div class="mini-name">${escapeHtml(s.name)}</div>
-      <div class="mini-points">⭐ ${s.total_points}</div>
-    </div>
-  `).join('');
-
-  students.forEach((s) => renderAvatar(document.getElementById(`av-pts-${s.id}`), s.avatar_config, { size: 64, showShadow: false }));
-
-  grid.querySelectorAll('.student-mini-card').forEach((card) => {
-    card.addEventListener('click', () => openPointsPanel(card.dataset.sid));
-  });
-}
-
-function openPointsPanel(studentId) {
-  const student = students.find((s) => s.id === studentId);
-  const panel = document.getElementById('pts-actions-panel');
-  panel.classList.remove('hidden');
-
-  document.querySelectorAll('.student-mini-card[data-mode="pts"]').forEach((c) => {
-    c.classList.toggle('card-selected', c.dataset.sid === studentId);
-  });
-
-  panel.innerHTML = `
-    <div class="actions-panel-head">
-      <strong>${escapeHtml(student.name)}</strong>
-      <span>⭐ ${student.total_points} điểm</span>
-    </div>
-    <div class="quick-actions-row">
-      ${QUICK_POINT_ACTIONS.map((a) => `
-        <button class="btn btn-sm ${a.amount < 0 ? 'btn-coral' : 'btn-primary'}" data-action="${a.id}">
-          ${a.label} ${a.amount > 0 ? '+' : ''}${a.amount}
-        </button>
-      `).join('')}
-    </div>
-  `;
-
-  panel.querySelectorAll('[data-action]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const action = QUICK_POINT_ACTIONS.find((a) => a.id === btn.dataset.action);
-      await addPointTransaction(studentId, cls.id, action.amount, action.label.replace(/^[^\s]+\s/, ''), action.category);
-      await loadStudents();
-      paintPointsGrid();
-      openPointsPanel(studentId);
-      showToast(`${action.amount > 0 ? '+' : ''}${action.amount} điểm cho ${student.name}`, 'success');
-    });
-  });
-
-  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+async function renderPoints(root) {
+  initPointsUI({ cls, students, onStudentsReload: loadStudents });
+  await renderPointsPage(root);
 }
 
 function toggleCardActions(card, mode) {

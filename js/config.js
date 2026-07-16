@@ -2,8 +2,15 @@
 export const SUPABASE_URL = '';
 export const SUPABASE_ANON_KEY = '';
 
-// true = dùng localStorage demo khi chưa cấu hình Supabase
 export const DEMO_MODE = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+
+export const UNDO_WINDOW_MS = 5 * 60 * 1000;
+export const DELETE_WINDOW_MS = 5 * 60 * 1000;
+
+export const DEFAULT_WEEKLY_LIMITS = {
+  speak_up: 10,
+  active: 10,
+};
 
 export const DEFAULT_AVATAR = {
   skin: 'light',
@@ -65,12 +72,57 @@ export const AVATAR_OPTIONS = {
   ],
 };
 
-export const QUICK_POINT_ACTIONS = [
-  { id: 'participation', label: '🙋 Phát biểu', amount: 5, category: 'participation' },
-  { id: 'quest', label: '⭐ Quest', amount: 10, category: 'quest' },
-  { id: 'bonus', label: '✨ Thưởng thêm', amount: 3, category: 'bonus' },
-  { id: 'violation', label: '⚠️ Vi phạm', amount: -5, category: 'violation' },
+/** ID hành vi hiển thị trực tiếp trên thẻ học sinh */
+export const CARD_QUICK_BEHAVIOR_IDS = [
+  'speak_up', 'active', 'chat_private', 'no_books',
 ];
+
+/**
+ * Danh mục hành vi cộng/trừ điểm
+ * tier: positive | light | medium | heavy | quest
+ */
+export const POINT_BEHAVIORS = [
+  { id: 'speak_up', label: 'Phát biểu', amount: 1, category: 'participation', tier: 'positive', repeatable: true, showDailyCount: true },
+  { id: 'active', label: 'Tích cực', amount: 1, category: 'participation', tier: 'positive', repeatable: true },
+  { id: 'help_friend', label: 'Giúp bạn trong lớp', amount: 2, category: 'bonus', tier: 'positive', repeatable: true },
+  { id: 'quest_done', label: 'Hoàn thành quest', amount: 10, category: 'quest', tier: 'quest', repeatable: true },
+
+  { id: 'chat_private', label: 'Nói chuyện riêng', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'no_books', label: 'Không mang sách vở', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'noisy', label: 'Làm ồn, mất trật tự', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'no_homework', label: 'Không làm BTVN', amount: -1, category: 'violation', tier: 'light' },
+
+  { id: 'late', label: 'Đi học trễ', amount: -2, category: 'violation', tier: 'medium' },
+  { id: 'distracted', label: 'Không tập trung', amount: -2, category: 'violation', tier: 'medium' },
+  { id: 'dirty', label: 'Không vệ sinh lớp', amount: -2, category: 'violation', tier: 'medium' },
+  { id: 'talk_back', label: 'Nói leo, cãi lời', amount: -3, category: 'violation', tier: 'medium' },
+
+  { id: 'fight', label: 'Gây gổ, đánh nhau', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'profanity', label: 'Nói tục, thiếu tôn trọng', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'vandalism', label: 'Phá hoại đồ dùng chung', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'cheat', label: 'Gian lận kiểm tra', amount: -15, category: 'violation', tier: 'heavy', requireReason: true },
+];
+
+export const BEHAVIOR_TIER_LABELS = {
+  positive: '✨ Cộng điểm',
+  quest: '🎯 Quest',
+  light: '⚠️ Vi phạm nhẹ',
+  medium: '⚠️ Vi phạm trung bình',
+  heavy: '🚫 Vi phạm nặng (cần ghi lý do)',
+};
+
+export function getBehavior(id) {
+  return POINT_BEHAVIORS.find((b) => b.id === id);
+}
+
+export function getCardQuickBehaviors() {
+  return CARD_QUICK_BEHAVIOR_IDS.map((id) => getBehavior(id)).filter(Boolean);
+}
+
+export function getMoreBehaviors() {
+  const quick = new Set(CARD_QUICK_BEHAVIOR_IDS);
+  return POINT_BEHAVIORS.filter((b) => !quick.has(b.id));
+}
 
 export const ITEM_CATEGORIES = [
   { id: 'outfit', label: 'Trang phục', icon: '👕' },

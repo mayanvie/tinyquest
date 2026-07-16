@@ -99,6 +99,23 @@ export function showToast(message, type = 'info') {
   el._timer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
+export function showToastWithUndo(message, onUndo, duration = 5000) {
+  let el = document.getElementById('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<span class="toast-msg">${escapeHtml(message)}</span><button type="button" class="toast-undo">Hoàn tác</button>`;
+  el.className = 'toast toast-success toast-with-action show';
+  clearTimeout(el._timer);
+  el.querySelector('.toast-undo').onclick = () => {
+    clearTimeout(el._timer);
+    onUndo();
+  };
+  el._timer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
 export function setLoading(container, show) {
   if (!container) return;
   if (show) container.innerHTML = '<div class="loading-leaves">🍃 Đang tải...</div>';
