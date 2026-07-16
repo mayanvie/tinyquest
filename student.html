@@ -2,97 +2,17 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hồ sơ học sinh — TinyQuest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Học sinh — TinyQuest</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <nav id="main-nav"></nav>
+<body class="student-body">
+  <div class="student-app" id="student-app">
+    <header class="student-header" id="student-header"></header>
+    <main class="student-view" id="student-view"></main>
+    <nav class="student-tabbar" id="student-tabbar"></nav>
+  </div>
 
-  <main class="page">
-    <a href="students.html" class="back-link">← Quay lại</a>
-
-    <div id="profile-root" class="profile-layout"></div>
-  </main>
-
-  <script type="module">
-    import { initDb, getStudent, updateStudentAvatar } from './js/db.js';
-    import { requireClass, initNav, setLoading, showToast } from './js/app.js';
-    import { renderAvatar, createAvatarPicker } from './js/avatar.js';
-
-    const cls = requireClass();
-    if (!cls) throw new Error('no class');
-
-    const params = new URLSearchParams(location.search);
-    const studentId = params.get('id');
-    if (!studentId) {
-      location.href = 'students.html';
-    }
-
-    initNav('students');
-    await initDb();
-
-    const root = document.getElementById('profile-root');
-    setLoading(root, true);
-
-    let student = null;
-    let draftConfig = null;
-
-    try {
-      student = await getStudent(studentId);
-      if (!student) {
-        root.innerHTML = '<p class="loading-leaves">Không tìm thấy học sinh.</p>';
-      } else {
-        draftConfig = { ...student.avatar_config };
-        renderProfile();
-      }
-    } catch (err) {
-      showToast('Lỗi: ' + err.message);
-    }
-
-    function renderProfile() {
-      root.innerHTML = `
-        <section class="card profile-preview">
-          <div class="avatar-stage" id="avatar-preview"></div>
-          <div class="profile-name">${escapeHtml(student.name)}</div>
-          <div class="profile-meta">Mã: ${escapeHtml(student.student_code)}</div>
-          <div class="points-badge">⭐ ${student.total_points} điểm thưởng</div>
-        </section>
-
-        <section class="card">
-          <h2 style="font-size:1.1rem;margin-bottom:1rem">🎨 Tùy biến nhân vật</h2>
-          <div id="avatar-picker"></div>
-          <button id="save-avatar" class="btn btn-primary btn-block" style="margin-top:1rem">Lưu ngoại hình</button>
-        </section>
-      `;
-
-      const preview = document.getElementById('avatar-preview');
-      renderAvatar(preview, draftConfig, { size: 180 });
-
-      const pickerEl = document.getElementById('avatar-picker');
-      createAvatarPicker(pickerEl, draftConfig, (cfg) => {
-        draftConfig = cfg;
-        renderAvatar(preview, draftConfig, { size: 180 });
-      });
-
-      document.getElementById('save-avatar').addEventListener('click', async () => {
-        const btn = document.getElementById('save-avatar');
-        btn.disabled = true;
-        btn.textContent = 'Đang lưu...';
-        try {
-          student = await updateStudentAvatar(studentId, draftConfig);
-          showToast('Đã lưu avatar! ✨', 'success');
-        } catch (err) {
-          showToast('Lưu thất bại: ' + err.message);
-        }
-        btn.disabled = false;
-        btn.textContent = 'Lưu ngoại hình';
-      });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-  </script>
+  <script type="module" src="js/student.js"></script>
 </body>
 </html>

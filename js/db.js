@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE, DEFAULT_AVATAR } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE, DEFAULT_AVATAR, DEMO_SHOP_ITEMS, DEMO_QUESTS } from './config.js';
 
 const DEMO_CLASS = {
   id: 'demo-class-1',
@@ -19,12 +19,25 @@ function demoStorage() {
   const KEY = 'tinyquest_demo';
   const load = () => {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (!data.quests) data.quests = [...DEMO_QUESTS];
+      if (!data.shop_items) data.shop_items = [...DEMO_SHOP_ITEMS];
+      if (!data.point_transactions) data.point_transactions = [];
+      if (!data.inventory) data.inventory = [];
+      if (!data.quest_progress) data.quest_progress = [];
+      return data;
+    }
     const data = {
       class: DEMO_CLASS,
       students: DEMO_STUDENTS.map((s) => ({ ...s, equipped_items: {}, is_active: true })),
       sessions: [],
       records: [],
+      quests: [...DEMO_QUESTS],
+      quest_progress: [],
+      shop_items: [...DEMO_SHOP_ITEMS],
+      inventory: [],
+      point_transactions: [],
     };
     localStorage.setItem(KEY, JSON.stringify(data));
     return data;
@@ -44,6 +57,14 @@ export async function initDb() {
 
 export function isDemoMode() {
   return DEMO_MODE;
+}
+
+function applyPointsDemo(studentId, amount) {
+  const store = demoStorage();
+  const data = store.load();
+  const s = data.students.find((x) => x.id === studentId);
+  if (s) s.total_points = Math.max(0, s.total_points + amount);
+  store.save(data);
 }
 
 // --- Classes ---
@@ -140,6 +161,51 @@ export async function createStudent(classId, name, studentCode) {
   return data;
 }
 
+// --- Points ---
+export async function addPointTransaction(studentId, classId, amount, reason, category = 'manual') {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const tx = {
+      id: `pt${Date.now()}`,
+      student_id: studentId,
+      class_id: classId,
+      amount,
+      reason,
+      category,
+      created_at: new Date().toISOString(),
+    };
+    data.point_transactions.unshift(tx);
+    applyPointsDemo(studentId, amount);
+    store.save(data);
+    return tx;
+  }
+  const { data, error } = await supabase
+    .from('point_transactions')
+    .insert({ student_id: studentId, class_id: classId, amount, reason, category })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getPointHistory(studentId, limit = 30) {
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    return load()
+      .point_transactions.filter((t) => t.student_id === studentId)
+      .slice(0, limit);
+  }
+  const { data, error } = await supabase
+    .from('point_transactions')
+    .select('*')
+    .eq('student_id', studentId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
 // --- Attendance ---
 export async function getOrCreateSession(classId, sessionDate, sessionLabel = '') {
   if (DEMO_MODE) {
@@ -168,9 +234,7 @@ export async function getOrCreateSession(classId, sessionDate, sessionLabel = ''
     .eq('session_date', sessionDate)
     .eq('session_label', sessionLabel || null)
     .maybeSingle();
-
   if (existing) return existing;
-
   const { data, error } = await supabase
     .from('attendance_sessions')
     .insert({ class_id: classId, session_date: sessionDate, session_label: sessionLabel || null })
@@ -183,8 +247,7 @@ export async function getOrCreateSession(classId, sessionDate, sessionLabel = ''
 export async function getAttendanceForSession(sessionId) {
   if (DEMO_MODE) {
     const { load } = demoStorage();
-    const records = load().records.filter((r) => r.session_id === sessionId);
-    return records;
+    return load().records.filter((r) => r.session_id === sessionId);
   }
   const { data, error } = await supabase
     .from('attendance_records')
@@ -225,20 +288,207 @@ export async function setAttendance(sessionId, studentId, status) {
   return data;
 }
 
-export async function getRecentSessions(classId, limit = 7) {
+// --- Quests ---
+export async function getQuests(classId) {
   if (DEMO_MODE) {
     const { load } = demoStorage();
-    return load()
-      .sessions.filter((s) => s.class_id === classId)
-      .sort((a, b) => b.session_date.localeCompare(a.session_date))
-      .slice(0, limit);
+    return load().quests.filter((q) => q.class_id === classId && q.status === 'active');
   }
   const { data, error } = await supabase
-    .from('attendance_sessions')
+    .from('quests')
     .select('*')
     .eq('class_id', classId)
-    .order('session_date', { ascending: false })
-    .limit(limit);
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
   if (error) throw error;
   return data || [];
+}
+
+export async function createQuest(classId, title, description, rewardPoints) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const quest = {
+      id: `q${Date.now()}`,
+      class_id: classId,
+      title,
+      description,
+      reward_points: rewardPoints,
+      status: 'active',
+      created_at: new Date().toISOString(),
+    };
+    data.quests.unshift(quest);
+    store.save(data);
+    return quest;
+  }
+  const { data, error } = await supabase
+    .from('quests')
+    .insert({ class_id: classId, title, description, reward_points: rewardPoints })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function completeQuestForStudent(questId, studentId, classId) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const quest = data.quests.find((q) => q.id === questId);
+    if (!quest) throw new Error('Quest not found');
+    const tx = {
+      id: `pt${Date.now()}`,
+      student_id: studentId,
+      class_id: classId,
+      amount: quest.reward_points,
+      reason: `Hoàn thành: ${quest.title}`,
+      category: 'quest',
+      quest_id: questId,
+      created_at: new Date().toISOString(),
+    };
+    data.point_transactions.unshift(tx);
+    applyPointsDemo(studentId, quest.reward_points);
+    data.quest_progress.push({
+      id: `qp${Date.now()}`,
+      quest_id: questId,
+      student_id: studentId,
+      status: 'verified',
+      verified_at: new Date().toISOString(),
+    });
+    store.save(data);
+    return tx;
+  }
+  const { data: quest } = await supabase.from('quests').select('*').eq('id', questId).single();
+  return addPointTransaction(studentId, classId, quest.reward_points, `Hoàn thành: ${quest.title}`, 'quest');
+}
+
+// --- Shop ---
+export async function getShopItems(classId) {
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    return load().shop_items.filter((i) => i.class_id === classId && i.is_active !== false);
+  }
+  const { data, error } = await supabase
+    .from('shop_items')
+    .select('*')
+    .eq('class_id', classId)
+    .eq('is_active', true)
+    .order('price');
+  if (error) throw error;
+  return data || [];
+}
+
+export async function saveShopItem(classId, item) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    if (item.id) {
+      const idx = data.shop_items.findIndex((i) => i.id === item.id);
+      if (idx >= 0) data.shop_items[idx] = { ...data.shop_items[idx], ...item };
+    } else {
+      data.shop_items.push({
+        ...item,
+        id: `item${Date.now()}`,
+        class_id: classId,
+        is_active: true,
+        sprite_config: item.sprite_config || {},
+        icon: item.icon || '🎁',
+      });
+    }
+    store.save(data);
+    return item.id ? data.shop_items.find((i) => i.id === item.id) : data.shop_items.at(-1);
+  }
+  if (item.id) {
+    const { data, error } = await supabase.from('shop_items').update(item).eq('id', item.id).select().single();
+    if (error) throw error;
+    return data;
+  }
+  const { data, error } = await supabase.from('shop_items').insert({ ...item, class_id: classId }).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteShopItem(itemId) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const idx = data.shop_items.findIndex((i) => i.id === itemId);
+    if (idx >= 0) data.shop_items[idx].is_active = false;
+    store.save(data);
+    return;
+  }
+  await supabase.from('shop_items').update({ is_active: false }).eq('id', itemId);
+}
+
+export async function getStudentInventory(studentId) {
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    const data = load();
+    const ids = data.inventory.filter((i) => i.student_id === studentId).map((i) => i.item_id);
+    return data.shop_items.filter((si) => ids.includes(si.id));
+  }
+  const { data, error } = await supabase
+    .from('student_inventory')
+    .select('item_id, shop_items(*)')
+    .eq('student_id', studentId);
+  if (error) throw error;
+  return (data || []).map((r) => r.shop_items);
+}
+
+export async function purchaseItem(studentId, itemId, classId) {
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const student = data.students.find((s) => s.id === studentId);
+    const item = data.shop_items.find((i) => i.id === itemId);
+    if (!student || !item) throw new Error('Không tìm thấy');
+    if (student.total_points < item.price) throw new Error('Không đủ điểm');
+    if (data.inventory.some((i) => i.student_id === studentId && i.item_id === itemId)) {
+      throw new Error('Đã sở hữu vật phẩm này');
+    }
+    data.inventory.push({ id: `inv${Date.now()}`, student_id: studentId, item_id: itemId, purchased_at: new Date().toISOString() });
+    const tx = {
+      id: `pt${Date.now()}`,
+      student_id: studentId,
+      class_id: classId,
+      amount: -item.price,
+      reason: `Mua: ${item.name}`,
+      category: 'shop_purchase',
+      created_at: new Date().toISOString(),
+    };
+    data.point_transactions.unshift(tx);
+    student.total_points -= item.price;
+    store.save(data);
+    return item;
+  }
+  const { data: item } = await supabase.from('shop_items').select('*').eq('id', itemId).single();
+  const { data: student } = await supabase.from('students').select('total_points').eq('id', studentId).single();
+  if (student.total_points < item.price) throw new Error('Không đủ điểm');
+  await supabase.from('student_inventory').insert({ student_id: studentId, item_id: itemId });
+  await addPointTransaction(studentId, classId, -item.price, `Mua: ${item.name}`, 'shop_purchase');
+  return item;
+}
+
+export async function equipItem(studentId, item) {
+  const student = await getStudent(studentId);
+  if (!student) throw new Error('Không tìm thấy học sinh');
+  const config = { ...student.avatar_config, ...item.sprite_config };
+  const equipped = { ...student.equipped_items, [item.slot]: item.id };
+  if (DEMO_MODE) {
+    const store = demoStorage();
+    const data = store.load();
+    const idx = data.students.findIndex((s) => s.id === studentId);
+    data.students[idx].avatar_config = config;
+    data.students[idx].equipped_items = equipped;
+    store.save(data);
+    return data.students[idx];
+  }
+  const { data, error } = await supabase
+    .from('students')
+    .update({ avatar_config: config, equipped_items: equipped })
+    .eq('id', studentId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
 }

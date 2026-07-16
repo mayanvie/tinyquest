@@ -6,67 +6,54 @@
   <title>TinyQuest — Điểm thưởng lớp học</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <nav id="main-nav"></nav>
+<body class="landing-page">
+  <main class="landing-shell">
+    <!-- Phần trên: logo + minh họa -->
+    <section class="landing-hero">
+      <div class="landing-mascot" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="140" height="140">
+          <ellipse cx="100" cy="175" rx="50" ry="10" fill="#8B735522"/>
+          <ellipse cx="100" cy="110" rx="42" ry="48" fill="#A8E6CF" stroke="#5C4A3A" stroke-width="3"/>
+          <ellipse cx="100" cy="72" rx="38" ry="36" fill="#F5C9A8" stroke="#5C4A3A" stroke-width="3"/>
+          <circle cx="86" cy="70" r="5" fill="#2C2416"/><circle cx="114" cy="70" r="5" fill="#2C2416"/>
+          <circle cx="87" cy="69" r="1.5" fill="#fff"/><circle cx="115" cy="69" r="1.5" fill="#fff"/>
+          <path d="M90 82 Q100 90 110 82" fill="none" stroke="#E8A0A0" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M62 68 C62 40 82 28 100 28 C118 28 138 40 138 68 C138 80 132 88 124 92 L76 92 C68 88 62 80 62 68 Z" fill="#F4A7B9" stroke="#5C4A3A" stroke-width="3"/>
+          <ellipse cx="72" cy="30" rx="10" ry="6" fill="#7EC8E3" stroke="#5C4A3A" stroke-width="2"/>
+          <g transform="translate(148,120)"><ellipse cx="14" cy="18" rx="12" ry="10" fill="#C9B1FF" stroke="#5C4A3A" stroke-width="1.5"/><circle cx="10" cy="16" r="2" fill="#2C2416"/><circle cx="18" cy="16" r="2" fill="#2C2416"/></g>
+          <text x="100" y="168" text-anchor="middle" font-size="22" font-family="Nunito,sans-serif" font-weight="800" fill="#5a9e5c">⭐</text>
+        </svg>
+      </div>
+      <h1 class="landing-title">TinyQuest</h1>
+      <p class="landing-tagline">Hành trình điểm thưởng dễ thương cho lớp học</p>
+    </section>
 
-  <main class="landing">
-    <div class="card landing-card">
-      <div class="landing-icon">🌿</div>
-      <h1>TinyQuest</h1>
-      <p class="subtitle">Theo dõi điểm thưởng, điểm danh và avatar cho lớp học — phong cách dễ thương!</p>
+    <!-- Phần giữa: 2 nút chính -->
+    <section class="landing-actions">
+      <a href="teacher-login.html" class="landing-btn landing-btn-teacher">
+        <span class="landing-btn-icon">👩‍🏫</span>
+        <span class="landing-btn-text">Giáo viên đăng nhập</span>
+      </a>
+      <a href="student-enter.html" class="landing-btn landing-btn-student">
+        <span class="landing-btn-icon">🎒</span>
+        <span class="landing-btn-text">Học sinh vào lớp</span>
+      </a>
+    </section>
 
-      <form id="enter-form">
-        <div class="input-group">
-          <label for="class-code">Mã lớp</label>
-          <input id="class-code" type="text" placeholder="VD: LOP3A" autocomplete="off" required />
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Vào lớp →</button>
-      </form>
-
-      <p class="hint" id="demo-hint"></p>
-    </div>
+    <!-- Phần dưới: giới thiệu ngắn -->
+    <section class="landing-footer">
+      <p>Điểm danh nhanh · Cộng điểm tức thì · Quest & Cửa hàng avatar</p>
+      <div class="landing-deco" aria-hidden="true">🌸 🍃 ⭐ 🐾</div>
+      <p class="landing-hint" id="demo-hint"></p>
+    </section>
   </main>
 
   <script type="module">
-    import { initDb, getClassByCode } from './js/db.js';
-    import { saveClassContext, showToast, initNav } from './js/app.js';
     import { isDemoMode } from './js/db.js';
-
-    initNav('home');
-
     const hint = document.getElementById('demo-hint');
     if (isDemoMode()) {
-      hint.textContent = 'Chế độ demo: nhập mã LOP3A để thử ngay. Cấu hình Supabase trong js/config.js để dùng thật.';
-      document.getElementById('class-code').value = 'LOP3A';
+      hint.textContent = 'Demo: mã lớp LOP3A — thử cả hai luồng giáo viên & học sinh!';
     }
-
-    await initDb();
-
-    document.getElementById('enter-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const code = document.getElementById('class-code').value.trim();
-      if (!code) return;
-
-      const btn = e.target.querySelector('button');
-      btn.disabled = true;
-      btn.textContent = 'Đang vào...';
-
-      try {
-        const cls = await getClassByCode(code);
-        if (!cls) {
-          showToast('Không tìm thấy lớp với mã này', 'info');
-          btn.disabled = false;
-          btn.textContent = 'Vào lớp →';
-          return;
-        }
-        saveClassContext(cls);
-        window.location.href = 'students.html';
-      } catch (err) {
-        showToast('Lỗi kết nối: ' + err.message);
-        btn.disabled = false;
-        btn.textContent = 'Vào lớp →';
-      }
-    });
   </script>
 </body>
 </html>

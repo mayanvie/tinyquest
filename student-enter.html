@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học sinh vào lớp — TinyQuest</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <a href="index.html" class="back-link">← Trang chủ</a>
+    <div class="card auth-card">
+      <div class="auth-icon">🎒</div>
+      <h1>Học sinh</h1>
+      <p class="auth-sub">Nhập mã lớp và chọn tên của bạn</p>
+
+      <form id="step1">
+        <div class="input-group">
+          <label for="class-code">Mã lớp</label>
+          <input id="class-code" type="text" placeholder="LOP3A" required autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Tiếp →</button>
+      </form>
+
+      <div id="step2" class="hidden">
+        <p class="picker-label" style="margin-bottom:0.75rem">Chọn tên của bạn:</p>
+        <div id="student-list" class="student-pick-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initDb, getClassByCode, getStudents, isDemoMode } from './js/db.js';
+    import { saveClassContext, saveStudentContext, setRole, showToast, escapeHtml } from './js/app.js';
+    import { renderAvatar } from './js/avatar.js';
+
+    if (isDemoMode()) document.getElementById('class-code').value = 'LOP3A';
+    await initDb();
+
+    let currentClass = null;
+
+    document.getElementById('step1').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('class-code').value.trim();
+      currentClass = await getClassByCode(code);
+      if (!currentClass) { showToast('Không tìm thấy lớp'); return; }
+
+      const students = await getStudents(currentClass.id);
+      const list = document.getElementById('student-list');
+      list.innerHTML = students.map((s) => `
+        <button type="button" class="student-pick-btn" data-id="${s.id}">
+          <span class="pick-av" id="pav-${s.id}"></span>
+          <span>${escapeHtml(s.name)}</span>
+        </button>
+      `).join('');
+
+      students.forEach((s) => renderAvatar(document.getElementById(`pav-${s.id}`), s.avatar_config, { size: 48, showShadow: false }));
+
+      list.querySelectorAll('.student-pick-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const students = await getStudents(currentClass.id);
+          const student = students.find((s) => s.id === btn.dataset.id);
+          saveClassContext(currentClass);
+          saveStudentContext(student);
+          setRole('student');
+          window.location.href = 'student.html';
+        });
+      });
+
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

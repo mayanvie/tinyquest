@@ -64,3 +64,31 @@ export const AVATAR_OPTIONS = {
     { id: 'bunny', label: 'Thỏ' },
   ],
 };
+
+export const QUICK_POINT_ACTIONS = [
+  { id: 'participation', label: '🙋 Phát biểu', amount: 5, category: 'participation' },
+  { id: 'quest', label: '⭐ Quest', amount: 10, category: 'quest' },
+  { id: 'bonus', label: '✨ Thưởng thêm', amount: 3, category: 'bonus' },
+  { id: 'violation', label: '⚠️ Vi phạm', amount: -5, category: 'violation' },
+];
+
+export const ITEM_CATEGORIES = [
+  { id: 'outfit', label: 'Trang phục', icon: '👕' },
+  { id: 'accessory', label: 'Phụ kiện', icon: '🎀' },
+  { id: 'pet', label: 'Thú cưng', icon: '🐾' },
+  { id: 'tool', label: 'Công cụ', icon: '🔧' },
+];
+
+export const DEMO_SHOP_ITEMS = [
+  { id: 'item1', class_id: 'demo-class-1', name: 'Hoodie tím', description: 'Áo hoodie ấm áp', category: 'outfit', slot: 'body', price: 50, sprite_config: { outfit: 'hoodie', outfit_color: 'lavender' }, icon: '👕', is_active: true },
+  { id: 'item2', class_id: 'demo-class-1', name: 'Váy san hô', description: 'Váy xinh xắn', category: 'outfit', slot: 'body', price: 60, sprite_config: { outfit: 'dress', outfit_color: 'coral' }, icon: '👗', is_active: true },
+  { id: 'item3', class_id: 'demo-class-1', name: 'Mũ xanh trời', description: 'Mũ chống nắng', category: 'accessory', slot: 'accessory', price: 30, sprite_config: { accessory: 'hat' }, icon: '🧢', is_active: true },
+  { id: 'item4', class_id: 'demo-class-1', name: 'Kính gọng', description: 'Trông thông minh hơn', category: 'accessory', slot: 'accessory', price: 25, sprite_config: { accessory: 'glasses' }, icon: '👓', is_active: true },
+  { id: 'item5', class_id: 'demo-class-1', name: 'Mèo tím', description: 'Bạn đồng hành dễ thương', category: 'pet', slot: 'pet', price: 80, sprite_config: { pet: 'cat' }, icon: '🐱', is_active: true },
+  { id: 'item6', class_id: 'demo-class-1', name: 'Thỏ trắng', description: 'Nhảy nhót bên cạnh', category: 'pet', slot: 'pet', price: 75, sprite_config: { pet: 'bunny' }, icon: '🐰', is_active: true },
+];
+
+export const DEMO_QUESTS = [
+  { id: 'q1', class_id: 'demo-class-1', title: 'Phát biểu 3 lần trong tuần', description: 'Tích cực giơ tay trả lời', reward_points: 15, status: 'active' },
+  { id: 'q2', class_id: 'demo-class-1', title: 'Giúp bạn dọn lớp', description: 'Cùng nhau giữ lớp sạch đẹp', reward_points: 10, status: 'active' },
+];

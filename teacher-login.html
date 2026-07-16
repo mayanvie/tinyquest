@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáo viên đăng nhập — TinyQuest</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <a href="index.html" class="back-link">← Trang chủ</a>
+    <div class="card auth-card">
+      <div class="auth-icon">👩‍🏫</div>
+      <h1>Giáo viên</h1>
+      <p class="auth-sub">Đăng nhập để quản lý lớp học</p>
+
+      <form id="login-form">
+        <div class="input-group">
+          <label for="email">Email (demo: bỏ trống)</label>
+          <input id="email" type="email" placeholder="giao vien@school.edu" />
+        </div>
+        <div class="input-group">
+          <label for="class-code">Mã lớp</label>
+          <input id="class-code" type="text" placeholder="LOP3A" required autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Vào lớp →</button>
+      </form>
+      <p class="hint">Phase 1: demo không cần mật khẩu. Supabase Auth sẽ bổ sung sau.</p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initDb, getClassByCode, isDemoMode } from './js/db.js';
+    import { saveClassContext, setRole, showToast } from './js/app.js';
+
+    if (isDemoMode()) document.getElementById('class-code').value = 'LOP3A';
+    await initDb();
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('class-code').value.trim();
+      const cls = await getClassByCode(code);
+      if (!cls) { showToast('Không tìm thấy lớp'); return; }
+      saveClassContext(cls);
+      setRole('teacher');
+      window.location.href = 'teacher.html';
+    });
+  </script>
+</body>
+</html>
