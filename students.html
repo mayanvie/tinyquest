@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học sinh — TinyQuest</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="main-nav"></nav>
+
+  <main class="page">
+    <header class="page-header">
+      <h1>🐾 Danh sách học sinh</h1>
+      <p>Chạm vào học sinh để xem hồ sơ và tùy biến avatar</p>
+    </header>
+
+    <div id="student-grid" class="card-grid"></div>
+  </main>
+
+  <script type="module">
+    import { initDb, getStudents } from './js/db.js';
+    import { requireClass, initNav, setLoading, showToast } from './js/app.js';
+    import { renderAvatar } from './js/avatar.js';
+
+    const cls = requireClass();
+    if (!cls) throw new Error('no class');
+
+    initNav('students');
+    await initDb();
+
+    const grid = document.getElementById('student-grid');
+    setLoading(grid, true);
+
+    try {
+      const students = await getStudents(cls.id);
+      if (!students.length) {
+        grid.innerHTML = '<p class="loading-leaves">Chưa có học sinh nào.</p>';
+      } else {
+        grid.innerHTML = students.map((s) => `
+          <a href="student.html?id=${s.id}" class="card student-card" style="text-decoration:none;color:inherit">
+            <div class="avatar-wrap" data-avatar="${s.id}"></div>
+            <div class="name">${escapeHtml(s.name)}</div>
+            <div class="points">⭐ <strong>${s.total_points}</strong> điểm</div>
+          </a>
+        `).join('');
+
+        students.forEach((s) => {
+          const wrap = grid.querySelector(`[data-avatar="${s.id}"]`);
+          renderAvatar(wrap, s.avatar_config, { size: 100 });
+        });
+      }
+    } catch (err) {
+      showToast('Không tải được danh sách: ' + err.message);
+      grid.innerHTML = '<p class="loading-leaves">Có lỗi xảy ra.</p>';
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+  </script>
+</body>
+</html>

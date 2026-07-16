@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điểm danh — TinyQuest</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="main-nav"></nav>
+
+  <main class="page">
+    <header class="page-header">
+      <h1>📋 Điểm danh</h1>
+      <p>Chạm nhanh ✓ có mặt hoặc ✗ vắng — tối ưu cho điện thoại</p>
+    </header>
+
+    <section class="card" style="margin-bottom:1rem">
+      <div class="attendance-toolbar">
+        <div class="input-group">
+          <label for="session-date">Ngày</label>
+          <input type="date" id="session-date" />
+        </div>
+        <div class="input-group">
+          <label for="session-label">Buổi (tùy chọn)</label>
+          <input type="text" id="session-label" placeholder="Buổi sáng" />
+        </div>
+        <button id="load-session" class="btn btn-primary">Tải</button>
+      </div>
+
+      <div class="attendance-stats" id="stats"></div>
+
+      <div class="mark-all-bar">
+        <button class="btn btn-sm btn-primary" id="mark-all-present">✓ Tất cả có mặt</button>
+        <button class="btn btn-sm btn-ghost" id="mark-all-absent">✗ Tất cả vắng</button>
+      </div>
+    </section>
+
+    <div id="attendance-list" class="attendance-list"></div>
+  </main>
+
+  <script type="module">
+    import {
+      initDb, getStudents, getOrCreateSession,
+      getAttendanceForSession, setAttendance,
+    } from './js/db.js';
+    import { requireClass, initNav, todayISO, showToast } from './js/app.js';
+    import { renderAvatar } from './js/avatar.js';
+
+    const cls = requireClass();
+    if (!cls) throw new Error('no class');
+
+    initNav('attendance');
+    await initDb();
+
+    let students = [];
+    let session = null;
+    let records = {};
+    let saveQueue = Promise.resolve();
+
+    const dateInput = document.getElementById('session-date');
+    const labelInput = document.getElementById('session-label');
+    dateInput.value = todayISO();
+
+    document.getElementById('load-session').addEventListener('click', loadSession);
+    document.getElementById('mark-all-present').addEventListener('click', () => markAll('present'));
+    document.getElementById('mark-all-absent').addEventListener('click', () => markAll('absent'));
+
+    await loadSession();
+
+    async function loadSession() {
+      const list = document.getElementById('attendance-list');
+      list.innerHTML = '<div class="loading-leaves">🍃 Đang tải...</div>';
+
+      try {
+        students = await getStudents(cls.id);
+        session = await getOrCreateSession(cls.id, dateInput.value, labelInput.value.trim());
+        const recs = await getAttendanceForSession(session.id);
+        records = {};
+        recs.forEach((r) => { records[r.student_id] = r.status; });
+        renderList();
+        updateStats();
+      } catch (err) {
+        showToast('Lỗi: ' + err.message);
+        list.innerHTML = '<p class="loading-leaves">Không tải được.</p>';
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById('attendance-list');
+      list.innerHTML = students.map((s) => {
+        const status = records[s.id] || null;
+        return `
+          <div class="attendance-row" data-student="${s.id}">
+            <div class="mini-avatar" id="av-${s.id}"></div>
+            <div class="student-info">
+              <div class="name">${escapeHtml(s.name)}</div>
+            </div>
+            <div class="toggle-group">
+              <button type="button" class="status-btn ${status === 'present' ? 'active-present' : ''}" data-status="present" title="Có mặt">✓</button>
+              <button type="button" class="status-btn ${status === 'absent' ? 'active-absent' : ''}" data-status="absent" title="Vắng">✗</button>
+              <button type="button" class="status-btn ${status === 'late' ? 'active-late' : ''}" data-status="late" title="Muộn">⏰</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      students.forEach((s) => {
+        renderAvatar(document.getElementById(`av-${s.id}`), s.avatar_config, { size: 52, showShadow: false });
+      });
+
+      list.querySelectorAll('.attendance-row').forEach((row) => {
+        const sid = row.dataset.student;
+        row.querySelectorAll('.status-btn').forEach((btn) => {
+          btn.addEventListener('click', () => toggleStatus(sid, btn.dataset.status, row));
+        });
+      });
+    }
+
+    function toggleStatus(studentId, status, row) {
+      const current = records[studentId];
+      const next = current === status ? null : status;
+
+      if (next) records[studentId] = next;
+      else delete records[studentId];
+
+      row.querySelectorAll('.status-btn').forEach((btn) => {
+        btn.className = 'status-btn';
+        if (records[studentId] === btn.dataset.status) {
+          btn.classList.add(
+            btn.dataset.status === 'present' ? 'active-present' :
+            btn.dataset.status === 'absent' ? 'active-absent' : 'active-late'
+          );
+        }
+      });
+
+      updateStats();
+
+      if (next) {
+        saveQueue = saveQueue.then(() => setAttendance(session.id, studentId, next)).catch((e) => showToast('Lưu lỗi: ' + e.message));
+      }
+    }
+
+    async function markAll(status) {
+      for (const s of students) {
+        records[s.id] = status;
+        saveQueue = saveQueue.then(() => setAttendance(session.id, s.id, status));
+      }
+      renderList();
+      updateStats();
+      showToast(status === 'present' ? 'Đã đánh dấu tất cả có mặt' : 'Đã đánh dấu tất cả vắng', 'success');
+      try { await saveQueue; } catch (e) { showToast('Lưu lỗi: ' + e.message); }
+    }
+
+    function updateStats() {
+      const present = Object.values(records).filter((s) => s === 'present' || s === 'late').length;
+      const absent = Object.values(records).filter((s) => s === 'absent').length;
+      const unmarked = students.length - Object.keys(records).length;
+
+      document.getElementById('stats').innerHTML = `
+        <span class="stat-pill present">✓ ${present} có mặt</span>
+        <span class="stat-pill absent">✗ ${absent} vắng</span>
+        <span class="stat-pill">… ${unmarked} chưa chọn</span>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+  </script>
+</body>
+</html>
