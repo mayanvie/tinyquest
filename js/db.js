@@ -10,13 +10,28 @@ const DEMO_CLASS = {
 };
 
 const DEMO_STUDENTS = [
-  { id: 's1', class_id: DEMO_CLASS.id, name: 'Minh An', student_code: 'MA01', total_points: 120, avatar_config: { ...DEFAULT_AVATAR, hair_style: 'ponytail', hair_color: 'pink', outfit: 'dress', outfit_color: 'coral' } },
-  { id: 's2', class_id: DEMO_CLASS.id, name: 'Bảo Châu', student_code: 'BC02', total_points: 85, avatar_config: { ...DEFAULT_AVATAR, skin: 'medium', hair_style: 'curly', outfit: 'hoodie', outfit_color: 'lavender' } },
-  { id: 's3', class_id: DEMO_CLASS.id, name: 'Đức Huy', student_code: 'DH03', total_points: 200, avatar_config: { ...DEFAULT_AVATAR, skin: 'tan', hair_style: 'short', hair_color: 'black', outfit: 'overalls', outfit_color: 'sky', accessory: 'glasses' } },
-  { id: 's4', class_id: DEMO_CLASS.id, name: 'Lan Chi', student_code: 'LC04', total_points: 45, avatar_config: { ...DEFAULT_AVATAR, hair_style: 'bob', hair_color: 'blonde', outfit_color: 'lemon', accessory: 'bow', pet: 'bunny' } },
-  { id: 's5', class_id: DEMO_CLASS.id, name: 'Khôi Nguyên', student_code: 'KN05', total_points: 160, avatar_config: { ...DEFAULT_AVATAR, skin: 'fair', hair_style: 'long', hair_color: 'blue', outfit: 'tshirt', outfit_color: 'mint', pet: 'cat' } },
-  { id: 's6', class_id: DEMO_CLASS.id, name: 'Thảo My', student_code: 'TM06', total_points: 95, avatar_config: { ...DEFAULT_AVATAR, hair_style: 'ponytail', outfit: 'dress', outfit_color: 'lavender', accessory: 'flower' } },
+  { id: 's1', class_id: DEMO_CLASS.id, name: 'Minh An', student_code: 'MA01', total_points: 120, avatar_config: { ...DEFAULT_AVATAR, skin: 'light', hair_style: 'bangs', hair_color: 'slate', eyes: 'round', outfit: 'plaid', outfit_color: 'cream', accessory: 'none' } },
+  { id: 's2', class_id: DEMO_CLASS.id, name: 'Bảo Châu', student_code: 'BC02', total_points: 85, avatar_config: { ...DEFAULT_AVATAR, skin: 'fair', hair_style: 'long', hair_color: 'coral', eyes: 'soft', outfit: 'dress', outfit_color: 'coral', accessory: 'none' } },
+  { id: 's3', class_id: DEMO_CLASS.id, name: 'Đức Huy', student_code: 'DH03', total_points: 200, avatar_config: { ...DEFAULT_AVATAR, skin: 'light', hair_style: 'short', hair_color: 'ginger', eyes: 'round', outfit: 'hoodie', outfit_color: 'sky', accessory: 'none' } },
+  { id: 's4', class_id: DEMO_CLASS.id, name: 'Lan Chi', student_code: 'LC04', total_points: 45, avatar_config: { ...DEFAULT_AVATAR, skin: 'fair', hair_style: 'curly', hair_color: 'blue', eyes: 'sparkle', outfit: 'tshirt', outfit_color: 'lavender', accessory: 'none' } },
+  { id: 's5', class_id: DEMO_CLASS.id, name: 'Khôi Nguyên', student_code: 'KN05', total_points: 160, avatar_config: { ...DEFAULT_AVATAR, skin: 'medium', hair_style: 'short', hair_color: 'brown', eyes: 'round', outfit: 'tshirt', outfit_color: 'mint', accessory: 'none' } },
+  { id: 's6', class_id: DEMO_CLASS.id, name: 'Thảo My', student_code: 'TM06', total_points: 95, avatar_config: { ...DEFAULT_AVATAR, skin: 'light', hair_style: 'curly', hair_color: 'black', eyes: 'soft', outfit: 'overalls', outfit_color: 'lemon', accessory: 'flower', pet: 'bunny' } },
 ];
+
+function normalizeAvatarConfig(cfg = {}) {
+  const next = { ...DEFAULT_AVATAR, ...cfg };
+  const hair = new Set(['bangs', 'short', 'bob', 'pigtails', 'ponytail', 'curly', 'long']);
+  const outfit = new Set(['dress', 'plaid', 'overalls', 'hoodie', 'tshirt']);
+  const acc = new Set(['none', 'hat', 'beret', 'beanie', 'cap', 'glasses', 'bow', 'flower']);
+  const pet = new Set(['none', 'cat', 'dog', 'bunny']);
+  const eyes = new Set(['round', 'soft', 'sparkle', 'smile']);
+  if (!hair.has(next.hair_style)) next.hair_style = 'bangs';
+  if (!outfit.has(next.outfit)) next.outfit = 'tshirt';
+  if (!acc.has(next.accessory)) next.accessory = 'none';
+  if (!pet.has(next.pet)) next.pet = 'none';
+  if (!eyes.has(next.eyes)) next.eyes = 'round';
+  return next;
+}
 
 function demoStorage() {
   const KEY = 'tinyquest_demo';
@@ -31,6 +46,23 @@ function demoStorage() {
       if (!data.quest_progress) data.quest_progress = [];
       if (!data.class.point_settings) {
         data.class.point_settings = { weekly_limits: { ...DEFAULT_WEEKLY_LIMITS } };
+      }
+      // flat illustration avatars v15
+      if (!data.avatar_style_v15) {
+        const seed = Object.fromEntries(DEMO_STUDENTS.map((s) => [s.id, s.avatar_config]));
+        data.students = data.students.map((s) => ({
+          ...s,
+          avatar_config: seed[s.id]
+            ? { ...seed[s.id] }
+            : normalizeAvatarConfig(s.avatar_config),
+        }));
+        data.avatar_style_v15 = true;
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } else {
+        data.students = data.students.map((s) => ({
+          ...s,
+          avatar_config: normalizeAvatarConfig(s.avatar_config),
+        }));
       }
       return data;
     }
@@ -356,13 +388,14 @@ export async function undoPointTransaction(txId) {
     const idx = data.point_transactions.findIndex((t) => t.id === txId);
     if (idx === -1) throw new Error('Không tìm thấy giao dịch');
     const tx = data.point_transactions[idx];
-    if (tx.counted_for_points && tx.amount !== 0) {
+    if (tx.counted_for_points !== false && tx.amount !== 0) {
       applyPointsDemo(tx.student_id, -tx.amount);
     }
     data.point_transactions.splice(idx, 1);
     store.save(data);
     return tx;
   }
+  // Supabase: trigger reverse_student_points hoàn điểm khi DELETE
   const { data: tx, error: fetchErr } = await supabase
     .from('point_transactions')
     .select('*')
@@ -370,20 +403,38 @@ export async function undoPointTransaction(txId) {
     .single();
   if (fetchErr || !tx) throw new Error('Không tìm thấy giao dịch');
 
-  if (tx.counted_for_points && tx.amount !== 0) {
-    const { data: student } = await supabase.from('students').select('total_points').eq('id', tx.student_id).single();
-    await supabase.from('students').update({
-      total_points: Math.max(0, student.total_points - tx.amount),
-      updated_at: new Date().toISOString(),
-    }).eq('id', tx.student_id);
-  }
-
   const { error } = await supabase.from('point_transactions').delete().eq('id', txId);
   if (error) throw error;
   return tx;
 }
 
-export async function deletePointTransaction(txId) {
+/**
+ * Xóa giao dịch trong cửa sổ vài phút (sửa bấm nhầm).
+ * Giao dịch cũ hơn bị từ chối để giữ minh bạch lịch sử.
+ */
+export async function deletePointTransaction(txId, maxAgeMs = 5 * 60 * 1000) {
+  if (DEMO_MODE) {
+    const { load } = demoStorage();
+    const tx = load().point_transactions.find((t) => t.id === txId);
+    if (!tx) throw new Error('Không tìm thấy giao dịch');
+    const age = Date.now() - new Date(tx.created_at).getTime();
+    if (age > maxAgeMs) {
+      throw new Error('Chỉ xóa được giao dịch trong vài phút gần nhất');
+    }
+    return undoPointTransaction(txId);
+  }
+
+  const { data: tx, error: fetchErr } = await supabase
+    .from('point_transactions')
+    .select('*')
+    .eq('id', txId)
+    .single();
+  if (fetchErr || !tx) throw new Error('Không tìm thấy giao dịch');
+
+  const age = Date.now() - new Date(tx.created_at).getTime();
+  if (age > maxAgeMs) {
+    throw new Error('Chỉ xóa được giao dịch trong vài phút gần nhất');
+  }
   return undoPointTransaction(txId);
 }
 

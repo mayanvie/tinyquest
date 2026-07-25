@@ -4,7 +4,10 @@ import {
 } from './db.js';
 import { ITEM_CATEGORIES } from './config.js';
 import { requireStudent, showToast, escapeHtml, formatDateTime, clearSession } from './app.js';
-import { renderAvatar, createAvatarPicker } from './avatar.js';
+import { renderAvatar, createAvatarPicker } from './avatar.js?v=16';
+import { emptyState } from './mascot.js';
+import { animatePointsValue, sparkleElement, flatItemIcon } from './ui-effects.js';
+import { icon } from './icons.js';
 
 const ctx = requireStudent();
 if (!ctx) throw new Error('no access');
@@ -15,9 +18,9 @@ let currentTab = 'profile';
 let shopCategory = 'all';
 
 const TABS = [
-  { id: 'profile', label: 'Hồ sơ', icon: '🏠' },
-  { id: 'shop', label: 'Cửa hàng', icon: '🛍️' },
-  { id: 'history', label: 'Lịch sử', icon: '📜' },
+  { id: 'profile', label: 'Profile', icon: 'profile' },
+  { id: 'shop', label: 'Shop', icon: 'shop' },
+  { id: 'history', label: 'History', icon: 'history' },
 ];
 
 await initDb();
@@ -28,13 +31,13 @@ function initTabbar() {
   document.getElementById('student-header').innerHTML = `
     <div class="student-header-inner">
       <span class="student-class-name">${escapeHtml(cls.name)}</span>
-      <button type="button" class="btn-logout-student" id="stu-logout">Thoát</button>
+      <button type="button" class="btn-logout-student" id="stu-logout">ThoÃ¡t</button>
     </div>
   `;
 
   document.getElementById('student-tabbar').innerHTML = TABS.map((t) => `
     <button type="button" class="tabbar-btn" data-tab="${t.id}">
-      <span class="tabbar-icon">${t.icon}</span>
+      <span class="tabbar-icon">${icon(t.icon, 22)}</span>
       <span class="tabbar-label">${t.label}</span>
     </button>
   `).join('');
@@ -75,9 +78,9 @@ async function renderTab(tab) {
 function renderProfile(view) {
   const cfg = student.avatar_config;
   const equipped = [
-    cfg.accessory && cfg.accessory !== 'none' ? '🎀' : null,
-    cfg.pet && cfg.pet !== 'none' ? '🐾' : null,
-    cfg.outfit ? '👕' : null,
+    cfg.accessory && cfg.accessory !== 'none' ? icon(cfg.accessory === 'glasses' ? 'glasses' : cfg.accessory === 'hat' ? 'hat' : 'accessory', 18) : null,
+    cfg.pet && cfg.pet !== 'none' ? icon(cfg.pet === 'cat' ? 'cat' : cfg.pet === 'bunny' ? 'bunny' : 'pet', 18) : null,
+    cfg.outfit ? icon('outfit', 18) : null,
   ].filter(Boolean);
 
   view.innerHTML = `
@@ -90,17 +93,17 @@ function renderProfile(view) {
       </div>
 
       <h1 class="student-name-large">${escapeHtml(student.name)}</h1>
-      <div class="points-display">⭐ <span id="pts-big">${student.total_points}</span> điểm</div>
+      <div class="points-display"><span class="inline-icon">${icon('points', 22)}</span> <span id="pts-big" class="points-hero-val">${student.total_points}</span> pts</div>
 
       <div class="student-main-btns">
-        <button class="btn btn-primary btn-lg" data-go="shop">🛍️ Cửa hàng</button>
-        <button class="btn btn-ghost btn-lg" data-go="history">📜 Lịch sử điểm</button>
+        <button class="btn btn-primary btn-lg" data-go="shop"><span class="inline-icon">${icon('shop', 20)}</span> Shop</button>
+        <button class="btn btn-ghost btn-lg" data-go="history"><span class="inline-icon">${icon('history', 20)}</span> History</button>
       </div>
 
       <details class="customize-panel card">
-        <summary>🎨 Tùy biến nhân vật</summary>
+        <summary>Customize avatar</summary>
         <div id="avatar-picker" style="margin-top:1rem"></div>
-        <button id="save-avatar" class="btn btn-primary btn-block" style="margin-top:0.75rem">Lưu ngoại hình</button>
+        <button id="save-avatar" class="btn btn-primary btn-block" style="margin-top:0.75rem">Save look</button>
       </details>
     </section>
   `;
@@ -134,14 +137,14 @@ async function renderShop(view) {
   view.innerHTML = `
     <section class="student-shop">
       <div class="shop-points-bar">
-        <span>Điểm của bạn</span>
-        <strong>⭐ ${student.total_points}</strong>
+        <span>Your points</span>
+        <strong><span class="inline-icon">${icon('points', 18)}</span> ${student.total_points}</strong>
       </div>
 
       <div class="shop-tabs">
-        <button class="shop-tab ${shopCategory === 'all' ? 'active' : ''}" data-cat="all">Tất cả</button>
+        <button class="shop-tab ${shopCategory === 'all' ? 'active' : ''}" data-cat="all">All</button>
         ${ITEM_CATEGORIES.map((c) => `
-          <button class="shop-tab ${shopCategory === c.id ? 'active' : ''}" data-cat="${c.id}">${c.icon} ${c.label}</button>
+          <button class="shop-tab ${shopCategory === c.id ? 'active' : ''}" data-cat="${c.id}"><span class="inline-icon">${icon(c.icon, 16)}</span> ${c.label}</button>
         `).join('')}
       </div>
 
@@ -157,24 +160,27 @@ async function renderShop(view) {
       const canBuy = student.total_points >= item.price;
       return `
         <div class="shop-item-card student-item">
-          <div class="shop-item-icon">${item.icon || '🎁'}</div>
+          <div class="shop-item-icon-wrap">${flatItemIcon(item.icon || 'gift', filtered.indexOf(item))}</div>
           <div class="shop-item-name">${escapeHtml(item.name)}</div>
-          <div class="shop-item-price">⭐ ${item.price}</div>
+          <div class="shop-item-price"><span class="inline-icon">${icon('points', 14)}</span> ${item.price}</div>
           ${has
-            ? `<button class="btn btn-sm btn-primary equip-btn" data-id="${item.id}">Trang bị</button>`
-            : `<button class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-ghost'} buy-btn" data-id="${item.id}" ${canBuy ? '' : 'disabled'}>${canBuy ? 'Mua' : 'Chưa đủ'}</button>`
+            ? `<button class="btn btn-sm btn-primary equip-btn" data-id="${item.id}">Trang bá»‹</button>`
+            : `<button class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-ghost'} buy-btn" data-id="${item.id}" ${canBuy ? '' : 'disabled'}>${canBuy ? 'Mua' : 'ChÆ°a Ä‘á»§'}</button>`
           }
         </div>
       `;
-    }).join('') || '<p class="empty-msg">Không có vật phẩm.</p>';
+    }).join('') || emptyState('Cá»­a hÃ ng chÆ°a cÃ³ váº­t pháº©m', 'empty');
 
     grid.querySelectorAll('.buy-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         try {
           await purchaseItem(student.id, btn.dataset.id, cls.id);
-          showToast('Mua thành công! 🎉', 'success');
+          await refreshStudent();
+          animatePointsValue(document.getElementById('pts-big'), false);
+          if (document.getElementById('pts-big')) document.getElementById('pts-big').textContent = student.total_points;
+          showToast('Mua th\u00e0nh c\u00f4ng! \ud83c\udf89', 'success');
           await renderShop(view);
-        } catch (e) { showToast(e.message); }
+        } catch (e) { showToast(e.message, 'error'); }
       });
     });
 
@@ -184,6 +190,7 @@ async function renderShop(view) {
         await equipItem(student.id, item);
         showToast('Đã trang bị! ✨', 'success');
         renderTab('profile');
+        requestAnimationFrame(() => sparkleElement(document.querySelector('.avatar-stage-large')));
       });
     });
   }
@@ -203,17 +210,17 @@ async function renderHistory(view) {
   const txs = await getPointHistory(student.id);
   view.innerHTML = `
     <section class="student-history">
-      <h2 class="section-title">📜 Lịch sử điểm</h2>
+      <h2 class="section-title">ðŸ“œ Lá»‹ch sá»­ Ä‘iá»ƒm</h2>
       <div class="history-list">
         ${txs.length ? txs.map((t) => `
           <div class="history-item ${t.amount >= 0 ? 'plus' : 'minus'}">
-            <div class="history-amount">${t.amount > 0 ? '+' : ''}${t.amount} ⭐</div>
+            <div class="history-amount">${t.amount > 0 ? '+' : ''}${t.amount} <span class="inline-icon">${icon('points', 14)}</span></div>
             <div class="history-detail">
               <div>${escapeHtml(t.reason)}</div>
               <div class="history-time">${formatDateTime(t.created_at)}</div>
             </div>
           </div>
-        `).join('') : '<p class="empty-msg">Chưa có lịch sử điểm.</p>'}
+        `).join('') : emptyState('ChÆ°a cÃ³ lá»‹ch sá»­ Ä‘iá»ƒm', 'empty')}
       </div>
     </section>
   `;

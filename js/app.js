@@ -90,16 +90,18 @@ export function showToast(message, type = 'info') {
   if (!el) {
     el = document.createElement('div');
     el.id = 'toast';
-    el.className = 'toast';
     document.body.appendChild(el);
   }
-  el.textContent = message;
-  el.className = `toast toast-${type} show`;
+  const isError = type === 'error';
+  el.innerHTML = isError
+    ? `<span class="toast-emoji" aria-hidden="true">!</span><span class="toast-msg">${escapeHtml(message)}</span>`
+    : `<span class="toast-msg">${escapeHtml(message)}</span>`;
+  el.className = `toast toast-${type} show${isError ? ' toast-error' : ''}`;
   clearTimeout(el._timer);
-  el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+  el._timer = setTimeout(() => el.classList.remove('show'), isError ? 3200 : 2800);
 }
 
-export function showToastWithUndo(message, onUndo, duration = 5000) {
+export function showToastWithUndo(message, onUndo, duration = 6000) {
   let el = document.getElementById('toast');
   if (!el) {
     el = document.createElement('div');
@@ -109,16 +111,23 @@ export function showToastWithUndo(message, onUndo, duration = 5000) {
   el.innerHTML = `<span class="toast-msg">${escapeHtml(message)}</span><button type="button" class="toast-undo">Hoàn tác</button>`;
   el.className = 'toast toast-success toast-with-action show';
   clearTimeout(el._timer);
+  let undone = false;
   el.querySelector('.toast-undo').onclick = () => {
+    if (undone) return;
+    undone = true;
     clearTimeout(el._timer);
+    el.classList.remove('show');
     onUndo();
   };
   el._timer = setTimeout(() => el.classList.remove('show'), duration);
 }
 
-export function setLoading(container, show) {
+export async function setLoading(container, show) {
   if (!container) return;
-  if (show) container.innerHTML = '<div class="loading-leaves">🍃 Đang tải...</div>';
+  if (show) {
+    const { loadingState } = await import('./mascot.js');
+    container.innerHTML = loadingState();
+  }
 }
 
 export function isDemoModeBadge() {

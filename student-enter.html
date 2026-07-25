@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Học sinh vào lớp — TinyQuest</title>
+  <title>Student enter â€” TinyQuest</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <main class="auth-page">
-    <a href="index.html" class="back-link">← Trang chủ</a>
+    <a href="index.html" class="back-link">â† Home</a>
     <div class="card auth-card">
-      <div class="auth-icon">🎒</div>
-      <h1>Học sinh</h1>
-      <p class="auth-sub">Nhập mã lớp và chọn tên của bạn</p>
+      <div class="auth-mascot mascot-bob" id="auth-mascot"></div>
+      <h1>Student</h1>
+      <p class="auth-sub">Hi there! Enter your class code and pick your name ðŸŽ’</p>
 
       <form id="step1">
         <div class="input-group">
-          <label for="class-code">Mã lớp</label>
+          <label for="class-code">Class code</label>
           <input id="class-code" type="text" placeholder="LOP3A" required autocomplete="off" />
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Tiếp →</button>
+        <button type="submit" class="btn btn-primary btn-block">Continue â†’</button>
       </form>
 
       <div id="step2" class="hidden">
-        <p class="picker-label" style="margin-bottom:0.75rem">Chọn tên của bạn:</p>
+        <p class="picker-label" style="margin-bottom:0.75rem">Choose your name:</p>
         <div id="student-list" class="student-pick-list"></div>
       </div>
     </div>
@@ -32,7 +32,10 @@
   <script type="module">
     import { initDb, getClassByCode, getStudents, isDemoMode } from './js/db.js';
     import { saveClassContext, saveStudentContext, setRole, showToast, escapeHtml } from './js/app.js';
-    import { renderAvatar } from './js/avatar.js';
+    import { renderAvatar } from './js/avatar.js?v=16';
+    import { mascotSVG } from './js/mascot.js';
+
+    document.getElementById('auth-mascot').innerHTML = mascotSVG('happy', 110);
 
     if (isDemoMode()) document.getElementById('class-code').value = 'LOP3A';
     await initDb();
@@ -43,7 +46,7 @@
       e.preventDefault();
       const code = document.getElementById('class-code').value.trim();
       currentClass = await getClassByCode(code);
-      if (!currentClass) { showToast('Không tìm thấy lớp'); return; }
+      if (!currentClass) { showToast('Class not found', 'error'); return; }
 
       const students = await getStudents(currentClass.id);
       const list = document.getElementById('student-list');
@@ -54,7 +57,7 @@
         </button>
       `).join('');
 
-      students.forEach((s) => renderAvatar(document.getElementById(`pav-${s.id}`), s.avatar_config, { size: 48, showShadow: false }));
+      students.forEach((s) => renderAvatar(document.getElementById(`pav-${s.id}`), s.avatar_config, { size: 56, showShadow: true }));
 
       list.querySelectorAll('.student-pick-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {

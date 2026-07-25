@@ -1,37 +1,40 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giáo viên đăng nhập — TinyQuest</title>
+  <title>Teacher login — TinyQuest</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <main class="auth-page">
-    <a href="index.html" class="back-link">← Trang chủ</a>
+    <a href="index.html" class="back-link">← Home</a>
     <div class="card auth-card">
-      <div class="auth-icon">👩‍🏫</div>
-      <h1>Giáo viên</h1>
-      <p class="auth-sub">Đăng nhập để quản lý lớp học</p>
+      <div class="auth-mascot mascot-bob" id="auth-mascot"></div>
+      <h1>Teacher</h1>
+      <p class="auth-sub">Welcome! Sign in to manage your class 🌿</p>
 
       <form id="login-form">
         <div class="input-group">
-          <label for="email">Email (demo: bỏ trống)</label>
-          <input id="email" type="email" placeholder="giao vien@school.edu" />
+          <label for="email">Email (demo: leave empty)</label>
+          <input id="email" type="email" placeholder="teacher@school.edu" />
         </div>
         <div class="input-group">
-          <label for="class-code">Mã lớp</label>
+          <label for="class-code">Class code</label>
           <input id="class-code" type="text" placeholder="LOP3A" required autocomplete="off" />
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Vào lớp →</button>
+        <button type="submit" class="btn btn-primary btn-block">Enter class →</button>
       </form>
-      <p class="hint">Phase 1: demo không cần mật khẩu. Supabase Auth sẽ bổ sung sau.</p>
+      <p class="hint">Phase 1 demo needs no password. Supabase Auth comes later.</p>
     </div>
   </main>
 
   <script type="module">
     import { initDb, getClassByCode, isDemoMode } from './js/db.js';
     import { saveClassContext, setRole, showToast } from './js/app.js';
+    import { mascotSVG } from './js/mascot.js';
+
+    document.getElementById('auth-mascot').innerHTML = mascotSVG('wave', 110);
 
     if (isDemoMode()) document.getElementById('class-code').value = 'LOP3A';
     await initDb();
@@ -40,7 +43,7 @@
       e.preventDefault();
       const code = document.getElementById('class-code').value.trim();
       const cls = await getClassByCode(code);
-      if (!cls) { showToast('Không tìm thấy lớp'); return; }
+      if (!cls) { showToast('No class found with this code', 'error'); return; }
       saveClassContext(cls);
       setRole('teacher');
       window.location.href = 'teacher.html';

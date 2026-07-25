@@ -197,13 +197,16 @@ create table monthly_rankings (
 -- =====================
 -- HELPER: cập nhật total_points khi có giao dịch
 -- =====================
+-- Cộng điểm khi INSERT (chỉ khi counted_for_points = true)
 create or replace function update_student_points()
 returns trigger as $$
 begin
-  update students
-  set total_points = greatest(0, total_points + new.amount),
-      updated_at = now()
-  where id = new.student_id;
+  if coalesce(new.counted_for_points, true) and new.amount <> 0 then
+    update students
+    set total_points = greatest(0, total_points + new.amount),
+        updated_at = now()
+    where id = new.student_id;
+  end if;
   return new;
 end;
 $$ language plpgsql security definer;
@@ -211,6 +214,24 @@ $$ language plpgsql security definer;
 create trigger trg_update_student_points
   after insert on point_transactions
   for each row execute function update_student_points();
+
+-- Trả điểm khi DELETE (undo / xóa nhầm)
+create or replace function reverse_student_points()
+returns trigger as $$
+begin
+  if coalesce(old.counted_for_points, true) and old.amount <> 0 then
+    update students
+    set total_points = greatest(0, total_points - old.amount),
+        updated_at = now()
+    where id = old.student_id;
+  end if;
+  return old;
+end;
+$$ language plpgsql security definer;
+
+create trigger trg_reverse_student_points
+  after delete on point_transactions
+  for each row execute function reverse_student_points();
 
 -- =====================
 -- ROW LEVEL SECURITY (RLS)
@@ -240,14 +261,28 @@ $$ language sql security definer stable;
 create policy "classes_read_by_code"
   on classes for select using (true);
 
+-- Giáo viên sở hữu lớp: cập nhật point_settings, tên lớp…
+create policy "classes_teacher_update"
+  on classes for update
+  using (is_class_teacher(id))
+  with check (is_class_teacher(id));
+
+create policy "class_teachers_self_read"
+  on class_teachers for select
+  using (teacher_user_id = auth.uid());
+
 create policy "students_teacher_all"
-  on students for all using (is_class_teacher(class_id));
+  on students for all
+  using (is_class_teacher(class_id))
+  with check (is_class_teacher(class_id));
 
 create policy "students_anon_read"
   on students for select using (true);
 
 create policy "attendance_sessions_teacher"
-  on attendance_sessions for all using (is_class_teacher(class_id));
+  on attendance_sessions for all
+  using (is_class_teacher(class_id))
+  with check (is_class_teacher(class_id));
 
 create policy "attendance_records_teacher"
   on attendance_records for all
@@ -256,10 +291,19 @@ create policy "attendance_records_teacher"
       select 1 from attendance_sessions s
       where s.id = session_id and is_class_teacher(s.class_id)
     )
+  )
+  with check (
+    exists (
+      select 1 from attendance_sessions s
+      where s.id = session_id and is_class_teacher(s.class_id)
+    )
   );
 
+-- Chỉ giáo viên lớp mới INSERT/UPDATE/DELETE điểm
 create policy "point_transactions_teacher"
-  on point_transactions for all using (is_class_teacher(class_id));
+  on point_transactions for all
+  using (is_class_teacher(class_id))
+  with check (is_class_teacher(class_id));
 
 -- =====================
 -- SEED: dữ liệu mẫu (tùy chọn)
