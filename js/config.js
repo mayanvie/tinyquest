@@ -17,124 +17,97 @@ export const DEFAULT_WEEKLY_LIMITS = {
 };
 
 /**
- * Default equipped avatar (JSON stored per student).
- * Keys: skin, hair_style, hair_color, eyes, outfit, outfit_color, accessory, pet
+ * Default student avatar — original purple wizard.
+ * avatar_config: { pose, skin, cloak, accessory }
  */
 export const DEFAULT_AVATAR = {
-  skin: 'light',
-  hair_style: 'bangs',
-  hair_color: 'slate',
-  eyes: 'round',
-  outfit: 'tshirt',
-  outfit_color: 'mint',
+  pose: 'idle',
+  skin: 'cream',
+  cloak: 'purple',
   accessory: 'none',
-  pet: 'none',
 };
 
 export const AVATAR_OPTIONS = {
+  pose: [
+    { id: 'idle', label: 'Idle' },
+    { id: 'wave', label: 'Wave' },
+    { id: 'jump', label: 'Jump' },
+    { id: 'sit', label: 'Sit' },
+    { id: 'cheer', label: 'Cheer' },
+    { id: 'shy', label: 'Shy' },
+    { id: 'tip', label: 'Tip' },
+    { id: 'sleep', label: 'Sleep' },
+  ],
   skin: [
-    { id: 'fair', label: 'Fair', color: '#FFE8D4' },
-    { id: 'light', label: 'Peach', color: '#F5C9A8' },
-    { id: 'medium', label: 'Medium', color: '#D4A074' },
-    { id: 'tan', label: 'Tan', color: '#C08A58' },
-    { id: 'brown', label: 'Deep', color: '#9A6B45' },
+    { id: 'cream', label: 'Cream', color: '#FFFDF8' },
+    { id: 'fair', label: 'Fair', color: '#FFE4C8' },
+    { id: 'peach', label: 'Peach', color: '#F2C8A0' },
+    { id: 'honey', label: 'Honey', color: '#E0A878' },
+    { id: 'tan', label: 'Tan', color: '#C48A5A' },
+    { id: 'deep', label: 'Deep', color: '#A06B45' },
   ],
-  hair_style: [
-    { id: 'bangs', label: 'Bangs' },
-    { id: 'short', label: 'Short + cowlick' },
-    { id: 'bob', label: 'Bob' },
-    { id: 'pigtails', label: 'Pigtails' },
-    { id: 'ponytail', label: 'Ponytail' },
-    { id: 'curly', label: 'Curly' },
-    { id: 'long', label: 'Long' },
-  ],
-  hair_color: [
-    { id: 'black', label: 'Black', color: '#2C2A32' },
-    { id: 'slate', label: 'Slate', color: '#5A6A78' },
-    { id: 'brown', label: 'Brown', color: '#8B5E3C' },
-    { id: 'ginger', label: 'Ginger', color: '#E07840' },
-    { id: 'blonde', label: 'Blonde', color: '#E8C070' },
-    { id: 'coral', label: 'Coral', color: '#E05560' },
-    { id: 'pink', label: 'Pink', color: '#F4A7B9' },
-    { id: 'blue', label: 'Blue', color: '#4A8FD4' },
-  ],
-  eyes: [
-    { id: 'round', label: 'Round' },
-    { id: 'soft', label: 'Soft' },
-    { id: 'sparkle', label: 'Sparkle' },
-    { id: 'smile', label: 'Happy' },
-  ],
-  outfit: [
-    { id: 'tshirt', label: 'Tee' },
-    { id: 'dress', label: 'School dress' },
-    { id: 'plaid', label: 'Blazer + shorts' },
-    { id: 'overalls', label: 'Overalls' },
-    { id: 'hoodie', label: 'Hoodie' },
-  ],
-  outfit_color: [
-    { id: 'mint', label: 'Mint', color: '#A8C97A' },
-    { id: 'cream', label: 'Beige', color: '#D4B896' },
-    { id: 'coral', label: 'Peach', color: '#E8A898' },
-    { id: 'lavender', label: 'Lavender', color: '#D4C4E8' },
-    { id: 'sky', label: 'Sky', color: '#B5D4E8' },
-    { id: 'lemon', label: 'Cream yellow', color: '#F0D878' },
-    { id: 'plaid_tan', label: 'Tan', color: '#C4A06A' },
+  cloak: [
+    { id: 'purple', label: 'Purple', color: '#7B5CFF' },
+    { id: 'sky', label: 'Sky', color: '#5BAFE8' },
+    { id: 'mint', label: 'Mint', color: '#6BCB8A' },
+    { id: 'coral', label: 'Coral', color: '#F08070' },
+    { id: 'pink', label: 'Pink', color: '#E88AB0' },
+    { id: 'lavender', label: 'Lavender', color: '#A890E0' },
+    { id: 'navy', label: 'Navy', color: '#4A6AD4' },
+    { id: 'lemon', label: 'Lemon', color: '#E8C84A' },
   ],
   accessory: [
     { id: 'none', label: 'None' },
-    { id: 'hat', label: 'Sun hat' },
-    { id: 'beret', label: 'Beret' },
-    { id: 'beanie', label: 'Beanie' },
-    { id: 'cap', label: 'Cap' },
-    { id: 'glasses', label: 'Glasses' },
-    { id: 'bow', label: 'Bow' },
     { id: 'flower', label: 'Flower' },
-  ],
-  pet: [
-    { id: 'none', label: 'None' },
+    { id: 'ball', label: 'Ball' },
+    { id: 'star', label: 'Star' },
     { id: 'cat', label: 'Cat' },
-    { id: 'dog', label: 'Dog' },
-    { id: 'bunny', label: 'Bunny' },
+    { id: 'sword', label: 'Sword' },
+    { id: 'bow', label: 'Bow' },
+    { id: 'pan_egg', label: 'Egg pan' },
+    { id: 'heart', label: 'Heart' },
+    { id: 'book', label: 'Book' },
+    { id: 'candy', label: 'Candy' },
   ],
 };
 
-/** ID hành vi hiển thị trực tiếp trên thẻ học sinh */
+/** Behaviors shown as quick buttons on student cards */
 export const CARD_QUICK_BEHAVIOR_IDS = [
   'speak_up', 'active', 'chat_private', 'no_books',
 ];
 
 /**
- * Danh mục hành vi cộng/trừ điểm
+ * Point behaviors
  * tier: positive | light | medium | heavy | quest
  */
 export const POINT_BEHAVIORS = [
-  { id: 'speak_up', label: 'Phát biểu', amount: 1, category: 'participation', tier: 'positive', repeatable: true, showDailyCount: true },
-  { id: 'active', label: 'Tích cực', amount: 1, category: 'participation', tier: 'positive', repeatable: true, showDailyCount: true },
-  { id: 'help_friend', label: 'Giúp bạn trong lớp', amount: 2, category: 'bonus', tier: 'positive', repeatable: true },
-  { id: 'quest_done', label: 'Hoàn thành quest', amount: 10, category: 'quest', tier: 'quest', repeatable: true },
+  { id: 'speak_up', label: 'Speak up', amount: 1, category: 'participation', tier: 'positive', repeatable: true, showDailyCount: true },
+  { id: 'active', label: 'Active', amount: 1, category: 'participation', tier: 'positive', repeatable: true, showDailyCount: true },
+  { id: 'help_friend', label: 'Help a friend', amount: 2, category: 'bonus', tier: 'positive', repeatable: true },
+  { id: 'quest_done', label: 'Complete quest', amount: 10, category: 'quest', tier: 'quest', repeatable: true },
 
-  { id: 'chat_private', label: 'Nói chuyện riêng', amount: -1, category: 'violation', tier: 'light' },
-  { id: 'no_books', label: 'Không mang sách vở', amount: -1, category: 'violation', tier: 'light' },
-  { id: 'noisy', label: 'Làm ồn, mất trật tự', amount: -1, category: 'violation', tier: 'light' },
-  { id: 'no_homework', label: 'Không làm bài tập về nhà', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'chat_private', label: 'Private chatting', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'no_books', label: 'No books', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'noisy', label: 'Noisy / disruptive', amount: -1, category: 'violation', tier: 'light' },
+  { id: 'no_homework', label: 'No homework', amount: -1, category: 'violation', tier: 'light' },
 
-  { id: 'late', label: 'Đi học trễ', amount: -2, category: 'violation', tier: 'medium' },
-  { id: 'distracted', label: 'Không tập trung, làm việc riêng', amount: -2, category: 'violation', tier: 'medium' },
-  { id: 'dirty', label: 'Không giữ gìn vệ sinh lớp/bàn học', amount: -2, category: 'violation', tier: 'medium' },
-  { id: 'talk_back', label: 'Nói leo, cãi lời khi GV đang giảng', amount: -3, category: 'violation', tier: 'medium' },
+  { id: 'late', label: 'Late', amount: -2, category: 'violation', tier: 'medium' },
+  { id: 'distracted', label: 'Off-task', amount: -2, category: 'violation', tier: 'medium' },
+  { id: 'dirty', label: 'Messy desk/class', amount: -2, category: 'violation', tier: 'medium' },
+  { id: 'talk_back', label: 'Talking back', amount: -3, category: 'violation', tier: 'medium' },
 
-  { id: 'fight', label: 'Gây gổ, đánh nhau với bạn', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
-  { id: 'profanity', label: 'Nói tục, thiếu tôn trọng bạn bè/GV', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
-  { id: 'vandalism', label: 'Phá hoại đồ dùng chung của lớp', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
-  { id: 'cheat', label: 'Gian lận trong kiểm tra', amount: -15, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'fight', label: 'Fighting', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'profanity', label: 'Disrespectful language', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'vandalism', label: 'Damaging class property', amount: -10, category: 'violation', tier: 'heavy', requireReason: true },
+  { id: 'cheat', label: 'Cheating on a test', amount: -15, category: 'violation', tier: 'heavy', requireReason: true },
 ];
 
 export const BEHAVIOR_TIER_LABELS = {
-  positive: '✨ Cộng điểm',
+  positive: '✨ Bonus points',
   quest: '🎯 Quest',
-  light: '⚠️ Vi phạm nhẹ',
-  medium: '⚠️ Vi phạm trung bình',
-  heavy: '🚫 Vi phạm nặng (cần ghi lý do)',
+  light: '⚠️ Light issue',
+  medium: '⚠️ Medium issue',
+  heavy: '🚫 Serious issue (reason required)',
 };
 
 export function getBehavior(id) {
@@ -150,7 +123,7 @@ export function getMoreBehaviors() {
   return POINT_BEHAVIORS.filter((b) => !quick.has(b.id));
 }
 
-/** Hành vi hiển thị số đếm dưới avatar */
+/** Behaviors that show a daily count under the avatar */
 export function getDailyCountBehaviors() {
   return POINT_BEHAVIORS.filter((b) => b.showDailyCount);
 }
@@ -172,6 +145,6 @@ export const DEMO_SHOP_ITEMS = [
 ];
 
 export const DEMO_QUESTS = [
-  { id: 'q1', class_id: 'demo-class-1', title: 'Phát biểu 3 lần trong tuần', description: 'Tích cực giơ tay trả lời', reward_points: 15, status: 'active' },
-  { id: 'q2', class_id: 'demo-class-1', title: 'Giúp bạn dọn lớp', description: 'Cùng nhau giữ lớp sạch đẹp', reward_points: 10, status: 'active' },
+  { id: 'q1', class_id: 'demo-class-1', title: 'Speak up 3 times this week', description: 'Raise your hand and answer', reward_points: 15, status: 'active' },
+  { id: 'q2', class_id: 'demo-class-1', title: 'Help clean the classroom', description: 'Keep our class tidy together', reward_points: 10, status: 'active' },
 ];

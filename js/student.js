@@ -4,8 +4,8 @@ import {
 } from './db.js';
 import { ITEM_CATEGORIES } from './config.js';
 import { requireStudent, showToast, escapeHtml, formatDateTime, clearSession } from './app.js';
-import { renderAvatar, createAvatarPicker } from './avatar.js?v=16';
-import { emptyState } from './mascot.js';
+import { renderAvatar, createAvatarPicker } from './avatar.js?v=29';
+import { emptyState } from './mascot.js?v=29';
 import { animatePointsValue, sparkleElement, flatItemIcon } from './ui-effects.js';
 import { icon } from './icons.js';
 
@@ -31,7 +31,7 @@ function initTabbar() {
   document.getElementById('student-header').innerHTML = `
     <div class="student-header-inner">
       <span class="student-class-name">${escapeHtml(cls.name)}</span>
-      <button type="button" class="btn-logout-student" id="stu-logout">ThoÃ¡t</button>
+      <button type="button" class="btn-logout-student" id="stu-logout">Log out</button>
     </div>
   `;
 
@@ -76,19 +76,11 @@ async function renderTab(tab) {
 }
 
 function renderProfile(view) {
-  const cfg = student.avatar_config;
-  const equipped = [
-    cfg.accessory && cfg.accessory !== 'none' ? icon(cfg.accessory === 'glasses' ? 'glasses' : cfg.accessory === 'hat' ? 'hat' : 'accessory', 18) : null,
-    cfg.pet && cfg.pet !== 'none' ? icon(cfg.pet === 'cat' ? 'cat' : cfg.pet === 'bunny' ? 'bunny' : 'pet', 18) : null,
-    cfg.outfit ? icon('outfit', 18) : null,
-  ].filter(Boolean);
+  const cfg = student.avatar_config || { pose: 'idle' };
 
   view.innerHTML = `
     <section class="student-profile">
       <div class="avatar-hero">
-        <div class="equip-orbit">
-          ${equipped.map((e) => `<span class="orbit-item">${e}</span>`).join('')}
-        </div>
         <div class="avatar-stage-large" id="hero-avatar"></div>
       </div>
 
@@ -100,7 +92,7 @@ function renderProfile(view) {
         <button class="btn btn-ghost btn-lg" data-go="history"><span class="inline-icon">${icon('history', 20)}</span> History</button>
       </div>
 
-      <details class="customize-panel card">
+      <details class="customize-panel card" open>
         <summary>Customize avatar</summary>
         <div id="avatar-picker" style="margin-top:1rem"></div>
         <button id="save-avatar" class="btn btn-primary btn-block" style="margin-top:0.75rem">Save look</button>
@@ -108,17 +100,17 @@ function renderProfile(view) {
     </section>
   `;
 
-  renderAvatar(document.getElementById('hero-avatar'), cfg, { size: 220 });
+  renderAvatar(document.getElementById('hero-avatar'), cfg, { size: 200 });
 
   let draft = { ...cfg };
   createAvatarPicker(document.getElementById('avatar-picker'), draft, (c) => {
     draft = c;
-    renderAvatar(document.getElementById('hero-avatar'), draft, { size: 220 });
+    renderAvatar(document.getElementById('hero-avatar'), draft, { size: 200 });
   });
 
   document.getElementById('save-avatar').onclick = async () => {
     student = await updateStudentAvatar(student.id, draft);
-    showToast('Đã lưu avatar! ✨', 'success');
+    showToast('Avatar saved!', 'success');
     renderTab('profile');
   };
 
@@ -164,12 +156,12 @@ async function renderShop(view) {
           <div class="shop-item-name">${escapeHtml(item.name)}</div>
           <div class="shop-item-price"><span class="inline-icon">${icon('points', 14)}</span> ${item.price}</div>
           ${has
-            ? `<button class="btn btn-sm btn-primary equip-btn" data-id="${item.id}">Trang bá»‹</button>`
-            : `<button class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-ghost'} buy-btn" data-id="${item.id}" ${canBuy ? '' : 'disabled'}>${canBuy ? 'Mua' : 'ChÆ°a Ä‘á»§'}</button>`
+            ? `<button class="btn btn-sm btn-primary equip-btn" data-id="${item.id}">Equip</button>`
+            : `<button class="btn btn-sm ${canBuy ? 'btn-primary' : 'btn-ghost'} buy-btn" data-id="${item.id}" ${canBuy ? '' : 'disabled'}>${canBuy ? 'Buy' : 'Not enough'}</button>`
           }
         </div>
       `;
-    }).join('') || emptyState('Cá»­a hÃ ng chÆ°a cÃ³ váº­t pháº©m', 'empty');
+    }).join('') || emptyState('Shop is empty', 'empty');
 
     grid.querySelectorAll('.buy-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -178,7 +170,7 @@ async function renderShop(view) {
           await refreshStudent();
           animatePointsValue(document.getElementById('pts-big'), false);
           if (document.getElementById('pts-big')) document.getElementById('pts-big').textContent = student.total_points;
-          showToast('Mua th\u00e0nh c\u00f4ng! \ud83c\udf89', 'success');
+          showToast('Purchase successful!', 'success');
           await renderShop(view);
         } catch (e) { showToast(e.message, 'error'); }
       });
@@ -188,7 +180,7 @@ async function renderShop(view) {
       btn.addEventListener('click', async () => {
         const item = items.find((i) => i.id === btn.dataset.id);
         await equipItem(student.id, item);
-        showToast('Đã trang bị! ✨', 'success');
+        showToast('Equipped!', 'success');
         renderTab('profile');
         requestAnimationFrame(() => sparkleElement(document.querySelector('.avatar-stage-large')));
       });
@@ -210,7 +202,7 @@ async function renderHistory(view) {
   const txs = await getPointHistory(student.id);
   view.innerHTML = `
     <section class="student-history">
-      <h2 class="section-title">ðŸ“œ Lá»‹ch sá»­ Ä‘iá»ƒm</h2>
+      <h2 class="section-title">Point history</h2>
       <div class="history-list">
         ${txs.length ? txs.map((t) => `
           <div class="history-item ${t.amount >= 0 ? 'plus' : 'minus'}">
@@ -220,7 +212,7 @@ async function renderHistory(view) {
               <div class="history-time">${formatDateTime(t.created_at)}</div>
             </div>
           </div>
-        `).join('') : emptyState('ChÆ°a cÃ³ lá»‹ch sá»­ Ä‘iá»ƒm', 'empty')}
+        `).join('') : emptyState('No point history yet', 'empty')}
       </div>
     </section>
   `;

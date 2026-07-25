@@ -6,87 +6,101 @@
   <title>TinyQuest — Classroom Rewards</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="landing-page landing-page-fullscreen landing-flat">
-  <div class="landing-bg" aria-hidden="true">
-    <img
-      class="landing-bg-img"
-      src="assets/school-campus-flat.jpg"
-      alt="Flat 2D cozy school campus illustration with two students in brown uniforms"
-      width="1600"
-      height="900"
-      fetchpriority="high"
-    />
-    <div class="landing-bg-veil"></div>
+<body class="landing-page landing-quest landing-storybook">
+  <!-- Soft storybook sky: teal → lilac, floating stars -->
+  <div class="story-sky" aria-hidden="true">
+    <div class="story-stars" id="story-stars"></div>
+    <div class="story-glow g1"></div>
+    <div class="story-glow g2"></div>
   </div>
 
-  <main class="landing-shell landing-shell-overlay">
-    <header class="landing-town-caption">
-      <p class="landing-kicker">Highland school · cozy · glowing</p>
-      <h1 class="landing-title" aria-label="TinyQuest">
-        <span class="landing-title-wrap">
-          <span class="title-spark s1" aria-hidden="true">✦</span>
-          <span class="title-spark s2" aria-hidden="true">✧</span>
-          <span class="title-spark s3" aria-hidden="true">·</span>
-          <span class="title-spark s4" aria-hidden="true">✦</span>
-          <span class="title-spark s5" aria-hidden="true">✧</span>
-          <span class="title-spark s6" aria-hidden="true">✦</span>
-          <span class="landing-title-mark">
-            <span class="landing-title-tiny">Tiny</span><span class="landing-title-quest">Quest</span>
-          </span>
-        </span>
+  <main class="quest-home story-home">
+    <header class="quest-hero story-hero">
+      <p class="quest-kicker story-kicker">Classroom magic · points · rewards</p>
+      <h1 class="quest-title" aria-label="TinyQuest">
+        <span class="quest-title-tiny">Tiny</span><span class="quest-title-quest">Quest</span>
       </h1>
-      <p class="landing-tagline">A warm points & rewards system for your little school</p>
+      <p class="quest-tagline story-tagline">A sweet points &amp; rewards system for little classrooms</p>
     </header>
 
-    <!-- Open stage: characters stay fully visible -->
-    <div class="landing-stage" aria-hidden="true"></div>
+    <!-- 4 wizards — same cloak + same hat, different poses (like the ref sheet) -->
+    <section class="story-stage" aria-hidden="true">
+      <div class="story-wizards">
+        <div class="story-wiz wiz-stand" id="wiz-stand"></div>
+        <div class="story-wiz wiz-jump" id="wiz-jump"></div>
+        <div class="story-wiz wiz-tip" id="wiz-tip"></div>
+        <div class="story-wiz wiz-rest" id="wiz-rest"></div>
+      </div>
+    </section>
 
-    <footer class="landing-dock">
-      <div class="landing-actions landing-gate">
-        <a href="teacher-login.html" class="gate-card gate-teacher">
-          <span class="gate-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
-              <rect x="10" y="26" width="44" height="28" rx="3" fill="#F7E8C8" stroke="#5C4030" stroke-width="2.2"/>
-              <path d="M8 28 L32 10 L56 28" fill="#E8B4A0" stroke="#5C4030" stroke-width="2.2" stroke-linejoin="round"/>
-              <rect x="26" y="36" width="12" height="18" rx="1.5" fill="#C4A06A" stroke="#5C4030" stroke-width="1.8"/>
-              <rect x="16" y="32" width="9" height="9" rx="1.5" fill="#F5D76E" stroke="#5C4030" stroke-width="1.5"/>
-              <rect x="39" y="32" width="9" height="9" rx="1.5" fill="#F5D76E" stroke="#5C4030" stroke-width="1.5"/>
-              <circle cx="35" cy="45" r="1.3" fill="#5C4030"/>
+    <footer class="quest-dock story-dock">
+      <div class="quest-gates">
+        <a href="teacher-login.html" class="quest-gate gate-teacher">
+          <span class="quest-gate-emoji" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="36" height="36" fill="none">
+              <rect x="8" y="18" width="32" height="22" rx="4" fill="#F5E6A0" stroke="#5A5070" stroke-width="2"/>
+              <path d="M6 20 L24 8 L42 20" fill="#E8D4F0" stroke="#5A5070" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="20" y="26" width="8" height="14" rx="1.5" fill="#B8A0E0" stroke="#5A5070" stroke-width="1.5"/>
             </svg>
           </span>
-          <span class="gate-copy">
-            <span class="gate-label">Teacher's room</span>
-            <span class="gate-title">Teacher login</span>
-            <span class="gate-hint">Class · points · quests</span>
+          <span class="quest-gate-copy">
+            <span class="quest-gate-label">Teacher's room</span>
+            <span class="quest-gate-title">Teacher login</span>
+            <span class="quest-gate-hint">Class · points · quests</span>
           </span>
-          <span class="gate-arrow" aria-hidden="true">→</span>
+          <span class="quest-gate-go">→</span>
         </a>
 
-        <a href="student-enter.html" class="gate-card gate-student">
-          <span class="gate-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
-              <path d="M8 30 L32 16 L56 30 L32 44 Z" fill="#A8C97A" stroke="#5C4030" stroke-width="2.2" stroke-linejoin="round"/>
-              <path d="M18 34 V46 C18 50 32 54 32 54 S46 50 46 46 V34" fill="#F7E8C8" stroke="#5C4030" stroke-width="2"/>
-              <circle cx="32" cy="26" r="5.5" fill="#F0C9A0" stroke="#5C4030" stroke-width="1.8"/>
-              <path d="M22 42 C24 37 40 37 42 42" fill="#C4A06A" stroke="#5C4030" stroke-width="1.6"/>
-              <path d="M48 32 V48" stroke="#5C4030" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="48" cy="50" r="2" fill="#C4A06A" stroke="#5C4030" stroke-width="1.4"/>
-            </svg>
+        <a href="student-enter.html" class="quest-gate gate-student">
+          <span class="quest-gate-emoji" aria-hidden="true" id="gate-wiz-icon"></span>
+          <span class="quest-gate-copy">
+            <span class="quest-gate-label">Student gate</span>
+            <span class="quest-gate-title">Student enter</span>
+            <span class="quest-gate-hint">Points · avatar · shop</span>
           </span>
-          <span class="gate-copy">
-            <span class="gate-label">Student gate</span>
-            <span class="gate-title">Student enter</span>
-            <span class="gate-hint">Points · avatar · shop</span>
-          </span>
-          <span class="gate-arrow" aria-hidden="true">→</span>
+          <span class="quest-gate-go">→</span>
         </a>
       </div>
-      <p class="landing-hint" id="demo-hint"></p>
+      <p class="quest-hint" id="demo-hint"></p>
     </footer>
   </main>
 
   <script type="module">
     import { isDemoMode } from './js/db.js';
+    import { mascotSVG } from './js/mascot.js?v=30';
+
+    // Unified storybook palette — one cloak, one hat (hat ≠ cloak)
+    const LOOK = {
+      skin: '#F8E0C8',
+      cloak: '#FFF8F2',   // soft cream robe (like the ref white dress)
+      hat: '#F5D89A',     // soft yellow party cone
+      hair: '#C47850',    // auburn
+      accessory: 'none',
+    };
+
+    document.getElementById('wiz-stand').innerHTML = mascotSVG({ ...LOOK, pose: 'idle' }, 130);
+    document.getElementById('wiz-jump').innerHTML = mascotSVG({ ...LOOK, pose: 'cheer' }, 140);
+    document.getElementById('wiz-tip').innerHTML = mascotSVG({ ...LOOK, pose: 'tip' }, 130);
+    document.getElementById('wiz-rest').innerHTML = mascotSVG({ ...LOOK, pose: 'sleep' }, 125);
+
+    document.getElementById('gate-wiz-icon').innerHTML = mascotSVG({
+      ...LOOK, pose: 'idle',
+    }, 44);
+
+    // Scatter soft stars
+    const stars = document.getElementById('story-stars');
+    const n = 22;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'story-star';
+      s.textContent = i % 3 === 0 ? '✦' : '★';
+      s.style.left = (4 + Math.random() * 92) + '%';
+      s.style.top = (6 + Math.random() * 70) + '%';
+      s.style.fontSize = (0.55 + Math.random() * 0.75) + 'rem';
+      s.style.animationDelay = (Math.random() * 2.5) + 's';
+      s.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      stars.appendChild(s);
+    }
 
     const hint = document.getElementById('demo-hint');
     if (isDemoMode()) {

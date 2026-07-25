@@ -5,13 +5,13 @@ import {
 } from './db.js';
 import { ITEM_CATEGORIES } from './config.js';
 import { initPointsUI, renderPointsPage } from './points-ui.js';
-import { emptyState } from './mascot.js';
+import { emptyState } from './mascot.js?v=29';
 import { flatItemIcon } from './ui-effects.js';
 import { icon } from './icons.js';
 import {
   requireTeacher, todayISO, showToast, escapeHtml, isDemoModeBadge, clearSession, formatDate,
 } from './app.js';
-import { renderAvatar } from './avatar.js?v=16';
+import { renderAvatar } from './avatar.js?v=29';
 
 const NAV = [
   { id: 'attendance', label: 'Attendance', icon: 'attendance' },
@@ -98,20 +98,19 @@ async function renderView(view) {
   }
 }
 
-// â”€â”€â”€ ÄIá»‚M DANH â”€â”€â”€
 async function renderAttendance(root) {
   root.innerHTML = `
     <div class="panel-toolbar">
       <div class="input-group compact">
-        <label>NgÃ y</label>
+        <label>Date</label>
         <input type="date" id="att-date" value="${todayISO()}" />
       </div>
       <div class="input-group compact">
-        <label>Buá»•i</label>
-        <input type="text" id="att-label" placeholder="Buá»•i sÃ¡ng" />
+        <label>Session</label>
+        <input type="text" id="att-label" placeholder="Morning" />
       </div>
-      <button class="btn btn-sm btn-primary" id="att-reload">Táº£i</button>
-      <button class="btn btn-sm btn-ghost" id="att-all-present">âœ“ Táº¥t cáº£</button>
+      <button class="btn btn-sm btn-primary" id="att-reload">Load</button>
+      <button class="btn btn-sm btn-ghost" id="att-all-present">All present</button>
     </div>
     <div class="stats-row" id="att-stats"></div>
     <div class="student-grid" id="att-grid"></div>
@@ -171,7 +170,7 @@ function paintAttendanceGrid() {
         await setAttendance(session.id, sid, st);
         paintAttendanceGrid();
         updateAttStats();
-        showToast('ÄÃ£ lÆ°u Ä‘iá»ƒm danh', 'success');
+        showToast('Attendance saved', 'success');
       });
     });
   });
@@ -192,10 +191,9 @@ async function markAllPresent() {
     await setAttendance(session.id, s.id, 'present');
   }
   paintAttendanceGrid();
-  showToast('Táº¥t cáº£ cÃ³ máº·t!', 'success');
+  showToast('Everyone marked present!', 'success');
 }
 
-// â”€â”€â”€ ÄIá»‚M Sá» â”€â”€â”€
 async function renderPoints(root) {
   initPointsUI({ cls, students, onStudentsReload: loadStudents });
   await renderPointsPage(root);
@@ -218,22 +216,21 @@ function toggleCardActions(card, mode) {
   activeStudentCard = isOpen ? null : card;
 }
 
-// â”€â”€â”€ QUEST â”€â”€â”€
 async function renderQuest(root) {
   const quests = await getQuests(cls.id);
   root.innerHTML = `
     <div class="two-col-panels">
       <section class="card">
         <h3 class="panel-title"><span class="inline-icon">${icon('quest', 20)}</span> Open quests</h3>
-        <div id="quest-list">${quests.length ? '' : emptyState('ChÆ°a cÃ³ quest nÃ o â€” táº¡o quest má»›i bÃªn cáº¡nh nhÃ©!', 'empty')}</div>
+        <div id="quest-list">${quests.length ? '' : emptyState('No quests yet — create one on the right!', 'empty')}</div>
       </section>
       <section class="card">
         <h3 class="panel-title"><span class="inline-icon">${icon('plus', 20)}</span> New quest</h3>
         <form id="quest-form" class="stack-form">
-          <div class="input-group"><label>TÃªn quest</label><input name="title" required placeholder="PhÃ¡t biá»ƒu 3 láº§n..." /></div>
-          <div class="input-group"><label>MÃ´ táº£</label><input name="description" placeholder="Chi tiáº¿t..." /></div>
-          <div class="input-group"><label>Äiá»ƒm thÆ°á»Ÿng</label><input name="reward" type="number" min="1" value="10" required /></div>
-          <button type="submit" class="btn btn-primary">Táº¡o quest</button>
+          <div class="input-group"><label>Title</label><input name="title" required placeholder="Speak up 3 times..." /></div>
+          <div class="input-group"><label>Description</label><input name="description" placeholder="Details..." /></div>
+          <div class="input-group"><label>Reward points</label><input name="reward" type="number" min="1" value="10" required /></div>
+          <button type="submit" class="btn btn-primary">Create quest</button>
         </form>
       </section>
     </div>
@@ -249,12 +246,12 @@ async function renderQuest(root) {
           ${q.description ? `<p>${escapeHtml(q.description)}</p>` : ''}
         </div>
         <div class="quest-verify">
-          <label class="picker-label">XÃ¡c nháº­n há»c sinh:</label>
+          <label class="picker-label">Confirm student:</label>
           <select class="quest-student-select" data-qid="${q.id}">
-            <option value="">â€” Chá»n â€”</option>
+            <option value="">— Choose —</option>
             ${students.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
           </select>
-          <button class="btn btn-sm btn-primary quest-confirm" data-qid="${q.id}">XÃ¡c nháº­n âœ“</button>
+          <button class="btn btn-sm btn-primary quest-confirm" data-qid="${q.id}">Confirm</button>
         </div>
       </div>
     `).join('');
@@ -263,11 +260,11 @@ async function renderQuest(root) {
       btn.addEventListener('click', async () => {
         const qid = btn.dataset.qid;
         const sel = list.querySelector(`select[data-qid="${qid}"]`);
-        if (!sel.value) { showToast('Chá»n há»c sinh trÆ°á»›c'); return; }
+        if (!sel.value) { showToast('Pick a student first'); return; }
         const s = students.find((x) => x.id === sel.value);
         await completeQuestForStudent(qid, sel.value, cls.id);
         await loadStudents();
-        showToast(`ÄÃ£ thÆ°á»Ÿng quest cho ${s.name}!`, 'success');
+        showToast(`Quest reward given to ${s.name}!`, 'success');
       });
     });
   }
@@ -276,17 +273,16 @@ async function renderQuest(root) {
     e.preventDefault();
     const fd = new FormData(e.target);
     await createQuest(cls.id, fd.get('title'), fd.get('description'), Number(fd.get('reward')));
-    showToast('ÄÃ£ táº¡o quest!', 'success');
+    showToast('Quest created!', 'success');
     renderView('quest');
   };
 }
 
-// â”€â”€â”€ Cá»¬A HÃ€NG GV â”€â”€â”€
 async function renderShop(root) {
   const items = await getShopItems(cls.id);
   root.innerHTML = `
     <div class="panel-toolbar">
-      <button class="btn btn-primary" id="add-item-btn">+ ThÃªm váº­t pháº©m</button>
+      <button class="btn btn-primary" id="add-item-btn">+ Add item</button>
     </div>
     <div class="shop-grid" id="shop-grid"></div>
     <div id="shop-form-panel" class="card hidden" style="margin-top:1rem"></div>
@@ -300,23 +296,23 @@ async function renderShop(root) {
     const grid = document.getElementById('shop-grid');
     grid.innerHTML = items.map((item, idx) => `
       <div class="shop-item-card">
-        <div class="shop-item-icon-wrap">${flatItemIcon(item.icon || 'ðŸŽ', idx)}</div>
+        <div class="shop-item-icon-wrap">${flatItemIcon(item.icon || 'gift', idx)}</div>
         <div class="shop-item-name">${escapeHtml(item.name)}</div>
         <div class="shop-item-price"><span class="inline-icon">${icon('points', 16)}</span> ${item.price}</div>
         <div class="shop-item-cat">${ITEM_CATEGORIES.find((c) => c.id === item.category)?.label || item.category}</div>
         <div class="shop-item-actions">
-          <button class="btn btn-sm btn-ghost edit-item" data-id="${item.id}">Sá»­a</button>
-          <button class="btn btn-sm btn-coral del-item" data-id="${item.id}">XÃ³a</button>
+          <button class="btn btn-sm btn-ghost edit-item" data-id="${item.id}">Edit</button>
+          <button class="btn btn-sm btn-coral del-item" data-id="${item.id}">Delete</button>
         </div>
       </div>
-    `).join('') || emptyState('ChÆ°a cÃ³ váº­t pháº©m â€” thÃªm mÃ³n má»›i cho cá»­a hÃ ng!', 'empty');
+    `).join('') || emptyState('No shop items yet — add something fun!', 'empty');
 
     grid.querySelectorAll('.edit-item').forEach((b) => b.onclick = () => showShopForm(items.find((i) => i.id === b.dataset.id)));
     grid.querySelectorAll('.del-item').forEach((b) => b.onclick = async () => {
-      if (confirm('XÃ³a váº­t pháº©m nÃ y?')) {
+      if (confirm('Delete this item?')) {
         await deleteShopItem(b.dataset.id);
         renderView('shop');
-        showToast('ÄÃ£ xÃ³a', 'success');
+        showToast('Deleted', 'success');
       }
     });
   }
@@ -325,21 +321,21 @@ async function renderShop(root) {
     const panel = document.getElementById('shop-form-panel');
     panel.classList.remove('hidden');
     panel.innerHTML = `
-      <h3>${item ? 'Sá»­a' : 'ThÃªm'} váº­t pháº©m</h3>
+      <h3>${item ? 'Edit' : 'Add'} item</h3>
       <form id="item-form" class="stack-form">
-        <div class="input-group"><label>TÃªn</label><input name="name" required value="${item ? escapeHtml(item.name) : ''}" /></div>
-        <div class="input-group"><label>GiÃ¡ (Ä‘iá»ƒm)</label><input name="price" type="number" min="1" required value="${item?.price || 30}" /></div>
-        <div class="input-group"><label>Loáº¡i</label>
+        <div class="input-group"><label>Name</label><input name="name" required value="${item ? escapeHtml(item.name) : ''}" /></div>
+        <div class="input-group"><label>Price (points)</label><input name="price" type="number" min="1" required value="${item?.price || 30}" /></div>
+        <div class="input-group"><label>Category</label>
           <select name="category">${ITEM_CATEGORIES.map((c) => `<option value="${c.id}" ${item?.category === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select>
         </div>
-        <div class="input-group"><label>Icon key</label>
+        <div class="input-group"><label>Icon</label>
           <select name="icon">
             ${['gift', 'outfit', 'dress', 'hoodie', 'hat', 'glasses', 'accessory', 'pet', 'cat', 'bunny', 'tool', 'book', 'star']
               .map((k) => `<option value="${k}" ${(!item?.icon && k === 'gift') || item?.icon === k || item?.icon?.includes?.(k) ? 'selected' : ''}>${k}</option>`).join('')}
           </select>
         </div>
-        <button type="submit" class="btn btn-primary">LÆ°u</button>
-        <button type="button" class="btn btn-ghost" id="cancel-item">Há»§y</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-ghost" id="cancel-item">Cancel</button>
       </form>
     `;
     document.getElementById('cancel-item').onclick = () => panel.classList.add('hidden');
@@ -359,12 +355,11 @@ async function renderShop(root) {
       });
       panel.classList.add('hidden');
       renderView('shop');
-      showToast('ÄÃ£ lÆ°u váº­t pháº©m', 'success');
+      showToast('Item saved', 'success');
     };
   }
 }
 
-// â”€â”€â”€ CÃ€I Äáº¶T â”€â”€â”€
 function renderSettings(root) {
   root.innerHTML = `
     <div class="card" style="max-width:480px">
@@ -375,9 +370,9 @@ function renderSettings(root) {
       <hr style="border:none;border-top:2px dashed var(--border);margin:1rem 0" />
       <h3 class="panel-title"><span class="inline-icon">${icon('plus', 20)}</span> Add student</h3>
       <form id="add-student-form" class="stack-form">
-        <div class="input-group"><label>TÃªn</label><input name="name" required /></div>
-        <div class="input-group"><label>MÃ£ HS</label><input name="code" required placeholder="VD: AB01" /></div>
-        <button type="submit" class="btn btn-primary">ThÃªm</button>
+        <div class="input-group"><label>Name</label><input name="name" required placeholder="e.g. Lan Chi" /></div>
+        <div class="input-group"><label>Student code</label><input name="code" required placeholder="e.g. LC04" /></div>
+        <button type="submit" class="btn btn-primary">Add</button>
       </form>
     </div>
   `;
@@ -387,7 +382,7 @@ function renderSettings(root) {
     const fd = new FormData(e.target);
     await createStudent(cls.id, fd.get('name'), fd.get('code'));
     await loadStudents();
-    showToast('ÄÃ£ thÃªm há»c sinh!', 'success');
+    showToast('Student added!', 'success');
     e.target.reset();
     renderSettings(root);
   };

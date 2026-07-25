@@ -5,32 +5,38 @@ import {
 
 const DEMO_CLASS = {
   id: 'demo-class-1',
-  name: 'Lớp 3A — Demo',
+  name: 'Class 3A — Demo',
   class_code: 'LOP3A',
 };
 
 const DEMO_STUDENTS = [
-  { id: 's1', class_id: DEMO_CLASS.id, name: 'Minh An', student_code: 'MA01', total_points: 120, avatar_config: { ...DEFAULT_AVATAR, skin: 'light', hair_style: 'bangs', hair_color: 'slate', eyes: 'round', outfit: 'plaid', outfit_color: 'cream', accessory: 'none' } },
-  { id: 's2', class_id: DEMO_CLASS.id, name: 'Bảo Châu', student_code: 'BC02', total_points: 85, avatar_config: { ...DEFAULT_AVATAR, skin: 'fair', hair_style: 'long', hair_color: 'coral', eyes: 'soft', outfit: 'dress', outfit_color: 'coral', accessory: 'none' } },
-  { id: 's3', class_id: DEMO_CLASS.id, name: 'Đức Huy', student_code: 'DH03', total_points: 200, avatar_config: { ...DEFAULT_AVATAR, skin: 'light', hair_style: 'short', hair_color: 'ginger', eyes: 'round', outfit: 'hoodie', outfit_color: 'sky', accessory: 'none' } },
-  { id: 's4', class_id: DEMO_CLASS.id, name: 'Lan Chi', student_code: 'LC04', total_points: 45, avatar_config: { ...DEFAULT_AVATAR, skin: 'fair', hair_style: 'curly', hair_color: 'blue', eyes: 'sparkle', outfit: 'tshirt', outfit_color: 'lavender', accessory: 'none' } },
-  { id: 's5', class_id: DEMO_CLASS.id, name: 'Khôi Nguyên', student_code: 'KN05', total_points: 160, avatar_config: { ...DEFAULT_AVATAR, skin: 'medium', hair_style: 'short', hair_color: 'brown', eyes: 'round', outfit: 'tshirt', outfit_color: 'mint', accessory: 'none' } },
-  { id: 's6', class_id: DEMO_CLASS.id, name: 'Thảo My', student_code: 'TM06', total_points: 95, avatar_config: { ...DEFAULT_AVATAR, skin: 'light', hair_style: 'curly', hair_color: 'black', eyes: 'soft', outfit: 'overalls', outfit_color: 'lemon', accessory: 'flower', pet: 'bunny' } },
+  { id: 's1', class_id: DEMO_CLASS.id, name: 'Minh An', student_code: 'MA01', total_points: 120, avatar_config: { pose: 'idle', skin: 'cream', cloak: 'purple', accessory: 'star' } },
+  { id: 's2', class_id: DEMO_CLASS.id, name: 'Bao Chau', student_code: 'BC02', total_points: 85, avatar_config: { pose: 'wave', skin: 'fair', cloak: 'pink', accessory: 'flower' } },
+  { id: 's3', class_id: DEMO_CLASS.id, name: 'Duc Huy', student_code: 'DH03', total_points: 200, avatar_config: { pose: 'jump', skin: 'peach', cloak: 'sky', accessory: 'sword' } },
+  { id: 's4', class_id: DEMO_CLASS.id, name: 'Lan Chi', student_code: 'LC04', total_points: 45, avatar_config: { pose: 'cheer', skin: 'cream', cloak: 'coral', accessory: 'bow' } },
+  { id: 's5', class_id: DEMO_CLASS.id, name: 'Khoi Nguyen', student_code: 'KN05', total_points: 160, avatar_config: { pose: 'tip', skin: 'honey', cloak: 'navy', accessory: 'ball' } },
+  { id: 's6', class_id: DEMO_CLASS.id, name: 'Thao My', student_code: 'TM06', total_points: 95, avatar_config: { pose: 'sit', skin: 'fair', cloak: 'mint', accessory: 'cat' } },
 ];
 
 function normalizeAvatarConfig(cfg = {}) {
-  const next = { ...DEFAULT_AVATAR, ...cfg };
-  const hair = new Set(['bangs', 'short', 'bob', 'pigtails', 'ponytail', 'curly', 'long']);
-  const outfit = new Set(['dress', 'plaid', 'overalls', 'hoodie', 'tshirt']);
-  const acc = new Set(['none', 'hat', 'beret', 'beanie', 'cap', 'glasses', 'bow', 'flower']);
-  const pet = new Set(['none', 'cat', 'dog', 'bunny']);
-  const eyes = new Set(['round', 'soft', 'sparkle', 'smile']);
-  if (!hair.has(next.hair_style)) next.hair_style = 'bangs';
-  if (!outfit.has(next.outfit)) next.outfit = 'tshirt';
-  if (!acc.has(next.accessory)) next.accessory = 'none';
-  if (!pet.has(next.pet)) next.pet = 'none';
-  if (!eyes.has(next.eyes)) next.eyes = 'round';
-  return next;
+  const poses = new Set(['idle', 'wave', 'jump', 'sit', 'cheer', 'shy', 'tip', 'sleep', 'happy', 'empty', 'error']);
+  let pose = cfg?.pose || cfg?.mood || 'idle';
+  if (!poses.has(pose)) pose = 'idle';
+  if (pose === 'happy') pose = 'idle';
+  if (pose === 'empty' || pose === 'error') pose = 'shy';
+
+  const skins = new Set(['cream', 'fair', 'peach', 'honey', 'tan', 'deep']);
+  const cloaks = new Set(['purple', 'sky', 'mint', 'coral', 'pink', 'lavender', 'navy', 'lemon']);
+  const acc = new Set(['none', 'flower', 'ball', 'star', 'cat', 'sword', 'bow', 'pan_egg', 'heart', 'book', 'candy']);
+
+  let accessory = cfg.accessory || 'none';
+  if (String(accessory).startsWith('wand_')) accessory = 'none';
+  if (!acc.has(accessory)) accessory = 'none';
+
+  const skin = skins.has(cfg.skin) ? cfg.skin : (DEFAULT_AVATAR.skin || 'cream');
+  const cloak = cloaks.has(cfg.cloak) ? cfg.cloak : (DEFAULT_AVATAR.cloak || 'purple');
+
+  return { pose, skin, cloak, accessory };
 }
 
 function demoStorage() {
@@ -47,16 +53,18 @@ function demoStorage() {
       if (!data.class.point_settings) {
         data.class.point_settings = { weekly_limits: { ...DEFAULT_WEEKLY_LIMITS } };
       }
-      // flat illustration avatars v15
-      if (!data.avatar_style_v15) {
-        const seed = Object.fromEntries(DEMO_STUDENTS.map((s) => [s.id, s.avatar_config]));
+      // English UI + unaccented names v29
+      if (!data.avatar_style_v29) {
+        const seed = Object.fromEntries(DEMO_STUDENTS.map((s) => [s.id, { avatar_config: s.avatar_config, name: s.name }]));
         data.students = data.students.map((s) => ({
           ...s,
+          name: seed[s.id]?.name || s.name,
           avatar_config: seed[s.id]
-            ? { ...seed[s.id] }
+            ? { ...seed[s.id].avatar_config }
             : normalizeAvatarConfig(s.avatar_config),
         }));
-        data.avatar_style_v15 = true;
+        if (data.class) data.class.name = DEMO_CLASS.name;
+        data.avatar_style_v29 = true;
         localStorage.setItem(KEY, JSON.stringify(data));
       } else {
         data.students = data.students.map((s) => ({
@@ -738,7 +746,8 @@ export async function purchaseItem(studentId, itemId, classId) {
 export async function equipItem(studentId, item) {
   const student = await getStudent(studentId);
   if (!student) throw new Error('Không tìm thấy học sinh');
-  const config = { ...student.avatar_config, ...item.sprite_config };
+  // shop items may set pose via sprite_config; always normalize to { pose }
+  const config = normalizeAvatarConfig({ ...student.avatar_config, ...item.sprite_config });
   const equipped = { ...student.equipped_items, [item.slot]: item.id };
   if (DEMO_MODE) {
     const store = demoStorage();

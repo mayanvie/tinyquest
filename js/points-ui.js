@@ -7,8 +7,8 @@ import {
   BEHAVIOR_TIER_LABELS, TOAST_UNDO_MS, DELETE_WINDOW_MS, POINT_BEHAVIORS,
 } from './config.js';
 import { escapeHtml, showToast, showToastWithUndo, formatDateTime } from './app.js';
-import { renderAvatar } from './avatar.js?v=16';
-import { emptyState } from './mascot.js';
+import { renderAvatar } from './avatar.js?v=29';
+import { emptyState } from './mascot.js?v=29';
 import { animatePointsValue } from './ui-effects.js';
 import { icon } from './icons.js';
 
@@ -17,7 +17,7 @@ let students = [];
 let todayCounts = {};
 let pointsSubView = 'grid';
 let onStudentsReload = null;
-/** Chá»‘ng double-tap khi Ä‘ang lÆ°u */
+/** Prevent double-tap while saving */
 const busyKeys = new Set();
 
 export function initPointsUI(context) {
@@ -30,11 +30,11 @@ export async function renderPointsPage(root) {
   root.innerHTML = `
     <div class="points-toolbar">
       <div class="points-view-toggle">
-        <button type="button" class="btn btn-sm ${pointsSubView === 'grid' ? 'btn-primary' : 'btn-ghost'}" data-sub="grid">Tháº» há»c sinh</button>
-        <button type="button" class="btn btn-sm ${pointsSubView === 'history' ? 'btn-primary' : 'btn-ghost'}" data-sub="history">Lá»‹ch sá»­ Ä‘iá»ƒm</button>
+        <button type="button" class="btn btn-sm ${pointsSubView === 'grid' ? 'btn-primary' : 'btn-ghost'}" data-sub="grid">Student cards</button>
+        <button type="button" class="btn btn-sm ${pointsSubView === 'history' ? 'btn-primary' : 'btn-ghost'}" data-sub="history">Point history</button>
       </div>
       <details class="limits-details">
-        <summary>âš™ï¸ Giá»›i háº¡n tuáº§n</summary>
+        <summary>Weekly limits</summary>
         <form id="limits-form" class="limits-form"></form>
       </details>
     </div>
@@ -65,13 +65,13 @@ async function paintLimitsForm() {
 
   const limitables = POINT_BEHAVIORS.filter((b) => b.repeatable && b.amount > 0 && b.tier === 'positive');
   form.innerHTML = `
-    <p class="limits-hint">HÃ nh vi láº·p váº«n ghi nháº­n sá»‘ láº§n khi vÆ°á»£t má»‘c, nhÆ°ng khÃ´ng cá»™ng thÃªm Ä‘iá»ƒm.</p>
+    <p class="limits-hint">Repeat actions still count times after the cap, but stop adding points.</p>
     ${limitables.map((b) => `
-      <label>${escapeHtml(b.label)} tá»‘i Ä‘a/tuáº§n
+      <label>${escapeHtml(b.label)} max / week
         <input type="number" name="${b.id}" min="0" max="999" value="${limits[b.id] ?? 10}" />
       </label>
     `).join('')}
-    <button type="submit" class="btn btn-sm btn-primary">LÆ°u</button>
+    <button type="submit" class="btn btn-sm btn-primary">Save</button>
   `;
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -81,7 +81,7 @@ async function paintLimitsForm() {
       next[b.id] = Math.max(0, Number(fd.get(b.id)) || 0);
     });
     await setWeeklyLimits(cls.id, next);
-    showToast('ÄÃ£ lÆ°u giá»›i háº¡n tuáº§n', 'success');
+    showToast('Weekly limits saved', 'success');
   };
 }
 
@@ -90,7 +90,7 @@ function buildDailyCountHtml(counts) {
     .map((b) => {
       const n = counts[b.id] || 0;
       if (n <= 0) return null;
-      return `${escapeHtml(b.label)}: ${n} láº§n hÃ´m nay`;
+      return `${escapeHtml(b.label)}: ${n}x today`;
     })
     .filter(Boolean);
   if (!lines.length) return '';
@@ -103,7 +103,7 @@ async function renderGrid(body) {
 
   body.innerHTML = students.length
     ? `<div class="student-grid points-grid" id="pts-grid"></div>`
-    : emptyState('ChÆ°a cÃ³ há»c sinh â€” thÃªm á»Ÿ CÃ i Ä‘áº·t lá»›p', 'empty');
+    : emptyState('No students yet — add some in Settings', 'empty');
 
   const grid = document.getElementById('pts-grid');
   if (!grid) return;
@@ -126,7 +126,7 @@ async function renderGrid(body) {
         <div class="mini-points"><span class="inline-icon">${icon('points', 14)}</span> <span id="pts-val-${s.id}">${s.total_points}</span></div>
         ${countLine}
         <div class="pt-quick-row">${quickBtns}</div>
-        <button type="button" class="pt-more-btn" data-sid="${s.id}">KhÃ¡câ€¦</button>
+        <button type="button" class="pt-more-btn" data-sid="${s.id}">More…</button>
       </div>
     `;
   }).join('');
@@ -166,10 +166,10 @@ async function handleBehavior(studentId, behaviorId, note = '') {
 
     let msg;
     if (!countedForPoints && behavior.amount > 0) {
-      msg = `${student.name}: ${behavior.label} (Ä‘Ã£ Ä‘áº¡t giá»›i háº¡n tuáº§n â€” khÃ´ng cá»™ng Ä‘iá»ƒm)`;
+      msg = `${student.name}: ${behavior.label} (weekly limit reached — no points)`;
     } else {
       const sign = amount > 0 ? '+' : '';
-      msg = `${sign}${amount} pts Â· ${student.name} Â· ${behavior.label}`;
+      msg = `${sign}${amount} pts · ${student.name} · ${behavior.label}`;
     }
 
     showToastWithUndo(msg, async () => {
@@ -177,9 +177,9 @@ async function handleBehavior(studentId, behaviorId, note = '') {
         await undoPointTransaction(tx.id);
         students = await onStudentsReload();
         refreshCard(studentId);
-        showToast('ÄÃ£ hoÃ n tÃ¡c', 'success');
+        showToast('Undone', 'success');
       } catch (err) {
-        showToast(err.message || 'KhÃ´ng hoÃ n tÃ¡c Ä‘Æ°á»£c', 'error');
+        showToast(err.message || 'Could not undo', 'error');
       }
     }, TOAST_UNDO_MS);
   } catch (err) {
@@ -227,8 +227,8 @@ function openMoreModal(studentId) {
   modal.innerHTML = `
     <div class="modal-card">
       <div class="modal-head">
-        <strong>KhÃ¡câ€¦ â€” ${escapeHtml(student.name)}</strong>
-        <button type="button" class="modal-close" aria-label="ÄÃ³ng">âœ•</button>
+        <strong>More… — ${escapeHtml(student.name)}</strong>
+        <button type="button" class="modal-close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         ${tiers.map((tier) => {
@@ -249,9 +249,9 @@ function openMoreModal(studentId) {
           `;
         }).join('')}
         <div id="reason-box" class="reason-box hidden">
-          <label>LÃ½ do cá»¥ thá»ƒ (báº¯t buá»™c vá»›i vi pháº¡m náº·ng)</label>
-          <textarea id="reason-input" rows="2" placeholder="MÃ´ táº£ chi tiáº¿t vi pháº¡m..."></textarea>
-          <button type="button" class="btn btn-coral btn-sm" id="reason-confirm">XÃ¡c nháº­n trá»« Ä‘iá»ƒm</button>
+          <label>Specific reason (required for serious issues)</label>
+          <textarea id="reason-input" rows="2" placeholder="Describe what happened..."></textarea>
+          <button type="button" class="btn btn-coral btn-sm" id="reason-confirm">Confirm</button>
         </div>
       </div>
     </div>
@@ -270,7 +270,7 @@ function openMoreModal(studentId) {
         const box = document.getElementById('reason-box');
         box.classList.remove('hidden');
         const beh = getBehavior(bid);
-        box.querySelector('label').textContent = `LÃ½ do cá»¥ thá»ƒ â€” ${beh?.label || ''} (báº¯t buá»™c)`;
+        box.querySelector('label').textContent = `Reason — ${beh?.label || ''} (required)`;
         document.getElementById('reason-input').focus();
         return;
       }
@@ -282,7 +282,7 @@ function openMoreModal(studentId) {
   document.getElementById('reason-confirm').onclick = () => {
     const note = document.getElementById('reason-input').value.trim();
     if (!note) {
-      showToast('Vui lÃ²ng nháº­p lÃ½ do cá»¥ thá»ƒ trÆ°á»›c khi lÆ°u', 'error');
+      showToast('Please enter a reason before saving', 'error');
       return;
     }
     closeModal();
@@ -308,21 +308,21 @@ async function renderHistory(body) {
       ${txs.length ? txs.map((t) => {
         const age = now - new Date(t.created_at).getTime();
         const canDelete = age <= DELETE_WINDOW_MS;
-        const name = t.student_name || studentMap[t.student_id] || 'Há»c sinh';
+        const name = t.student_name || studentMap[t.student_id] || 'Student';
         const capped = t.counted_for_points === false;
         return `
           <div class="history-item ${t.amount >= 0 ? 'plus' : 'minus'} ${capped ? 'capped' : ''}">
             <div class="history-amount">${t.amount > 0 ? '+' : ''}${t.amount} <span class="inline-icon">${icon('points', 14)}</span></div>
             <div class="history-detail">
-              <div><strong>${escapeHtml(name)}</strong> â€” ${escapeHtml(t.reason)}</div>
-              <div class="history-time">${formatDateTime(t.created_at)}${capped ? ' Â· khÃ´ng cá»™ng Ä‘iá»ƒm (giá»›i háº¡n tuáº§n)' : ''}</div>
+              <div><strong>${escapeHtml(name)}</strong> — ${escapeHtml(t.reason)}</div>
+              <div class="history-time">${formatDateTime(t.created_at)}${capped ? ' · no points (weekly limit)' : ''}</div>
             </div>
-            ${canDelete ? `<button type="button" class="btn btn-sm btn-ghost hist-del" data-tid="${t.id}">XÃ³a</button>` : ''}
+            ${canDelete ? `<button type="button" class="btn btn-sm btn-ghost hist-del" data-tid="${t.id}">Delete</button>` : ''}
           </div>
         `;
-      }).join('') : emptyState('ChÆ°a cÃ³ lá»‹ch sá»­ Ä‘iá»ƒm nÃ o', 'empty')}
+      }).join('') : emptyState('No point history yet', 'empty')}
     </div>
-    <p class="hint">Chá»‰ xÃ³a Ä‘Æ°á»£c giao dá»‹ch trong ${DELETE_WINDOW_MS / 60000} phÃºt gáº§n nháº¥t (sá»­a báº¥m nháº§m). Giao dá»‹ch cÅ© hÆ¡n giá»¯ Ä‘á»ƒ minh báº¡ch.</p>
+    <p class="hint">You can only delete transactions from the last ${DELETE_WINDOW_MS / 60000} minutes (fixing taps). Older ones stay for transparency.</p>
   `;
 
   body.querySelectorAll('.hist-del').forEach((btn) => {
@@ -330,10 +330,10 @@ async function renderHistory(body) {
       try {
         await deletePointTransaction(btn.dataset.tid);
         students = await onStudentsReload();
-        showToast('ÄÃ£ xÃ³a giao dá»‹ch', 'success');
+        showToast('Transaction deleted', 'success');
         renderHistory(body);
       } catch (err) {
-        showToast(err.message || 'KhÃ´ng xÃ³a Ä‘Æ°á»£c', 'error');
+        showToast(err.message || 'Could not delete', 'error');
       }
     });
   });

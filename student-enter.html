@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student enter â€” TinyQuest</title>
+  <title>Student enter — TinyQuest</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <main class="auth-page">
-    <a href="index.html" class="back-link">â† Home</a>
+    <a href="index.html" class="back-link">← Home</a>
     <div class="card auth-card">
       <div class="auth-mascot mascot-bob" id="auth-mascot"></div>
       <h1>Student</h1>
-      <p class="auth-sub">Hi there! Enter your class code and pick your name ðŸŽ’</p>
+      <p class="auth-sub">Hi there! Enter your class code and pick your name</p>
 
       <form id="step1">
         <div class="input-group">
           <label for="class-code">Class code</label>
           <input id="class-code" type="text" placeholder="LOP3A" required autocomplete="off" />
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Continue â†’</button>
+        <button type="submit" class="btn btn-primary btn-block">Continue →</button>
       </form>
 
       <div id="step2" class="hidden">
@@ -32,8 +32,8 @@
   <script type="module">
     import { initDb, getClassByCode, getStudents, isDemoMode } from './js/db.js';
     import { saveClassContext, saveStudentContext, setRole, showToast, escapeHtml } from './js/app.js';
-    import { renderAvatar } from './js/avatar.js?v=16';
-    import { mascotSVG } from './js/mascot.js';
+    import { renderAvatar } from './js/avatar.js?v=29';
+    import { mascotSVG } from './js/mascot.js?v=29';
 
     document.getElementById('auth-mascot').innerHTML = mascotSVG('happy', 110);
 

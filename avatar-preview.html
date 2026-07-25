@@ -3,111 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avatar preview — TinyQuest</title>
+  <title>Student avatars — TinyQuest</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    body.av-preview {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(180deg, #fff8e8 0%, #f5efe4 50%, #eef4e4 100%);
-      font-family: 'Nunito', system-ui, sans-serif;
-      color: #5c4030;
-      padding: 1.5rem;
+    body {
+      margin: 0; min-height: 100vh; padding: 1.5rem;
+      font-family: system-ui, Nunito, sans-serif; color: #5c4030;
+      background: linear-gradient(180deg, #f4f0ff 0%, #fff8e8 100%);
     }
-    .av-preview h1 {
-      text-align: center;
-      font-family: Fredoka, Nunito, sans-serif;
-      margin: 0 0 0.35rem;
-    }
-    .av-preview .sub {
-      text-align: center;
-      color: #8b6b4a;
-      margin: 0 0 1.5rem;
-      font-size: 0.95rem;
-    }
-    .av-grid {
+    h1, h2 { text-align: center; margin: 0 0 0.35rem; }
+    h2 { margin-top: 1.5rem; font-size: 1.1rem; }
+    .sub { text-align: center; color: #7b5cff; margin: 0 0 1rem; font-weight: 600; }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
       max-width: 900px;
-      margin: 0 auto 2rem;
+      margin: 0 auto 1rem;
     }
-    .av-card {
-      background: #fffdf8;
-      border: 2.5px solid #c4a06a;
-      border-radius: 20px;
-      padding: 1rem 0.75rem 0.85rem;
-      text-align: center;
-      box-shadow: 0 6px 0 rgba(92, 64, 48, 0.12);
-    }
-    .av-card.featured {
-      border-color: #a8c97a;
-      box-shadow: 0 6px 0 rgba(100, 140, 60, 0.18);
-      grid-column: 1 / -1;
-      max-width: 280px;
-      margin: 0 auto;
-      width: 100%;
-    }
-    .av-card h3 {
-      margin: 0.5rem 0 0.25rem;
-      font-size: 1rem;
-    }
-    .av-card code {
-      display: block;
-      font-size: 0.68rem;
-      color: #8b6b4a;
-      word-break: break-all;
-      line-height: 1.35;
-      margin-top: 0.4rem;
-    }
-    .av-stage {
-      min-height: 140px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
+    @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    .card {
       background: #fff;
-      border-radius: 16px;
+      border: 2.5px solid #5c4030;
+      border-radius: 18px;
+      padding: 0.75rem;
+      text-align: center;
+      box-shadow: 3px 3px 0 rgba(123, 92, 255, 0.18);
     }
-    .av-card.featured .av-stage { min-height: 220px; }
-    .back { display: inline-block; margin-bottom: 1rem; color: #5c4030; font-weight: 700; text-decoration: none; }
+    .card h3 { margin: 0.35rem 0 0; font-size: 0.85rem; }
+    .stage {
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      background: #faf8ff; border-radius: 12px;
+    }
+    .back { color: #5c4030; font-weight: 800; text-decoration: none; }
   </style>
 </head>
-<body class="av-preview">
+<body>
   <a class="back" href="index.html">&larr; Home</a>
-  <h1>Avatar · flat illustration</h1>
-  <p class="sub">Soft faces · layered hair · bust portrait · skin / hair / eyes / outfit / hat / pet</p>
+  <h1>Avatar hoc sinh</h1>
+  <p class="sub">Phu thuy nho · 8 tu the · mau da/ao · 10 phu kien</p>
 
-  <div class="av-card featured">
-    <div class="av-stage" id="base"></div>
-    <h3>1. Base (default)</h3>
-    <code id="base-json"></code>
-  </div>
+  <h2>Demo lop 3A</h2>
+  <div class="grid" id="students"></div>
 
-  <h2 style="text-align:center;font-size:1.05rem;margin:1.5rem 0 0.75rem">Variants (same face rig)</h2>
-  <div class="av-grid" id="variants"></div>
+  <h2>10 phu kien</h2>
+  <div class="grid" id="accs"></div>
 
   <script type="module">
-    import { renderAvatar, SAMPLE_PRESETS } from './js/avatar.js?v=16';
+    import { renderAvatar } from './js/avatar.js?v=28';
+    import { ACCESSORIES, mascotSVG } from './js/mascot.js?v=28';
 
-    const base = SAMPLE_PRESETS.base;
-    renderAvatar(document.getElementById('base'), base, { size: 200 });
-    document.getElementById('base-json').textContent = JSON.stringify(base);
+    const demo = [
+      { name: 'Minh An', cfg: { pose: 'idle', skin: 'cream', cloak: 'purple', accessory: 'star' } },
+      { name: 'Bao Chau', cfg: { pose: 'wave', skin: 'fair', cloak: 'pink', accessory: 'flower' } },
+      { name: 'Duc Huy', cfg: { pose: 'jump', skin: 'peach', cloak: 'sky', accessory: 'sword' } },
+      { name: 'Lan Chi', cfg: { pose: 'cheer', skin: 'cream', cloak: 'coral', accessory: 'bow' } },
+      { name: 'Khoi Nguyen', cfg: { pose: 'tip', skin: 'honey', cloak: 'navy', accessory: 'ball' } },
+      { name: 'Thao My', cfg: { pose: 'sit', skin: 'fair', cloak: 'mint', accessory: 'cat' } },
+    ];
 
-    const labels = {
-      variant_a: '2. Long coral hair',
-      variant_b: '3. Short ginger',
-      variant_c: '4. Curly blue + cat',
-    };
-
-    const grid = document.getElementById('variants');
-    for (const [key, label] of Object.entries(labels)) {
-      const cfg = SAMPLE_PRESETS[key];
+    const sEl = document.getElementById('students');
+    demo.forEach((d, i) => {
       const card = document.createElement('div');
-      card.className = 'av-card';
-      card.innerHTML = '<div class="av-stage" id="v-' + key + '"></div><h3>' + label + '</h3><code>' + JSON.stringify(cfg) + '</code>';
-      grid.appendChild(card);
-      renderAvatar(document.getElementById('v-' + key), cfg, { size: 140 });
-    }
+      card.className = 'card';
+      card.innerHTML = '<div class="stage" id="s' + i + '"></div><h3>' + d.name + '</h3>';
+      sEl.appendChild(card);
+      renderAvatar(document.getElementById('s' + i), d.cfg, { size: 110 });
+    });
+
+    const aEl = document.getElementById('accs');
+    ACCESSORIES.filter((a) => a.id !== 'none').forEach((a, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div class="stage" id="a' + i + '"></div><h3>' + a.label + '</h3>';
+      aEl.appendChild(card);
+      document.getElementById('a' + i).innerHTML = mascotSVG({
+        pose: 'idle', skin: '#FFFDF8', cloak: '#7B5CFF', accessory: a.id,
+      }, 100);
+    });
   </script>
 </body>
 </html>
