@@ -388,12 +388,16 @@ export function mascotSVG(poseOrConfig = 'idle', size = 120, opts = {}) {
 
   // map skin id → hex if needed is done in avatar.js; accept hex here
   const st = resolveStyle(styleOpts);
+  const body = wizardMarkup(pose, st);
+
+  // Used when compositing over a scene background
+  if (opts.innerOnly) return body;
 
   return `<svg class="mascot-svg mascot-wizard" data-pose="${pose}"
     viewBox="0 0 200 210" width="${size}" height="${Math.round(size * 1.05)}"
     xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <title>Phu thuy nho — ${pose}</title>
-    ${wizardMarkup(pose, st)}
+    <title>Little wizard — ${pose}</title>
+    ${body}
   </svg>`;
 }
 

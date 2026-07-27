@@ -332,11 +332,11 @@ a:hover { text-decoration: underline; }
 }
 
 .profile-preview .avatar-stage {
-  background: linear-gradient(180deg, #e8f0f6 0%, #d8cce8 55%, #c8b8e0 100%);
+  background: #f5efe4;
   border-radius: var(--radius);
   padding: 1.5rem;
   margin-bottom: 1rem;
-  border: 3px dashed var(--accent);
+  border: 3px solid #d4c4a8;
 }
 
 .profile-name {
@@ -758,63 +758,189 @@ a:hover { text-decoration: underline; }
   text-shadow: 0 1px 8px rgba(60, 50, 90, 0.25);
 }
 
-/* Floating wizard squad — poses sheet layout */
-.story-stage {
+/* Title row: logo + floating buddy (phone) */
+.story-title-row {
   position: relative;
-  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(240px, 48vh, 460px);
-  padding: 1rem 0.5rem 0.5rem;
+  gap: 0.15rem;
+  min-height: 3.2rem;
 }
 
-.story-wizards {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr 1fr;
-  align-items: end;
-  justify-items: center;
-  gap: clamp(0.15rem, 1.5vw, 0.75rem);
+.story-wiz-buddy {
+  position: absolute;
+  right: max(0px, calc(50% - 9.5rem));
+  top: -0.85rem;
+  width: 88px;
+  line-height: 0;
+  filter: drop-shadow(0 8px 14px rgba(60, 50, 100, 0.2));
+  animation: story-bob-side 3.2s ease-in-out infinite;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.story-wiz-buddy .mascot-svg {
+  width: 88px !important;
+  height: auto !important;
+}
+
+/* Desktop: buddy sits a bit right of the wordmark */
+@media (min-width: 640px) {
+  .story-wiz-buddy {
+    right: max(4%, calc(50% - 11rem));
+    top: -1.1rem;
+    width: 100px;
+    animation: story-bob-side 3.6s ease-in-out infinite;
+  }
+  .story-wiz-buddy .mascot-svg {
+    width: 100px !important;
+  }
+}
+
+/* Floating field — absolute scatter, not a rigid grid */
+.story-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: clamp(220px, 44vh, 440px);
   width: 100%;
-  max-width: 640px;
+  max-width: 720px;
+  margin: 0 auto;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .story-wiz {
+  position: absolute;
   line-height: 0;
-  filter: drop-shadow(0 10px 18px rgba(60, 50, 100, 0.22));
+  filter: drop-shadow(0 10px 16px rgba(60, 50, 100, 0.2));
+  will-change: transform;
 }
 
-.story-wiz.wiz-stand { animation: story-float 3.4s ease-in-out infinite; }
-.story-wiz.wiz-jump {
-  animation: story-float 2.6s ease-in-out infinite 0.2s;
-  transform: translateY(-18px);
-}
-.story-wiz.wiz-tip { animation: story-float 3.1s ease-in-out infinite 0.45s; }
-.story-wiz.wiz-rest {
-  animation: story-float 3.8s ease-in-out infinite 0.7s;
-  transform: translateY(8px);
+.story-wiz .mascot-svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
 }
 
-@keyframes story-float {
-  0%, 100% { transform: translateY(var(--fy, 0)); }
-  50% { transform: translateY(calc(var(--fy, 0px) - 12px)); }
+/* --- Desktop natural scatter --- */
+.story-wiz-a {
+  left: 2%;
+  top: 8%;
+  width: 118px;
+  animation: story-drift-a 7.5s ease-in-out infinite;
 }
-.story-wiz.wiz-stand { --fy: 0px; }
-.story-wiz.wiz-jump { --fy: -18px; }
-.story-wiz.wiz-tip { --fy: 0px; }
-.story-wiz.wiz-rest { --fy: 8px; }
+.story-wiz-b {
+  left: 38%;
+  top: 0%;
+  width: 138px;
+  z-index: 2;
+  animation: story-drift-b 6.2s ease-in-out infinite;
+}
+.story-wiz-c {
+  right: 4%;
+  top: 18%;
+  width: 112px;
+  animation: story-drift-c 8s ease-in-out infinite;
+}
+.story-wiz-d {
+  left: 22%;
+  bottom: 4%;
+  width: 104px;
+  animation: story-drift-d 7s ease-in-out infinite;
+}
 
+/* Float paths — soft bob + slight side sway */
+@keyframes story-bob-side {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  40% { transform: translate(6px, -14px) rotate(3deg); }
+  70% { transform: translate(-4px, -6px) rotate(-2deg); }
+}
+
+@keyframes story-drift-a {
+  0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+  50% { transform: translate(18px, -22px) rotate(4deg); }
+}
+@keyframes story-drift-b {
+  0%, 100% { transform: translate(0, 0) rotate(2deg); }
+  35% { transform: translate(-12px, -28px) rotate(-3deg); }
+  70% { transform: translate(10px, -12px) rotate(5deg); }
+}
+@keyframes story-drift-c {
+  0%, 100% { transform: translate(0, 0) rotate(3deg); }
+  50% { transform: translate(-20px, -18px) rotate(-4deg); }
+}
+@keyframes story-drift-d {
+  0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+  50% { transform: translate(16px, -16px) rotate(3deg); }
+}
+
+/* --- Phone: buddy by title + 2–3 field floaters (not 4 corners) --- */
 @media (max-width: 560px) {
-  .story-wizards {
-    grid-template-columns: 1fr 1fr;
-    max-width: 360px;
+  .story-title-row {
+    padding-right: 4.5rem; /* room for buddy */
   }
+  .story-wiz-buddy {
+    right: 0;
+    top: -1.25rem;
+    width: 92px;
+    animation: story-fly-title 3.4s ease-in-out infinite;
+  }
+  .story-wiz-buddy .mascot-svg {
+    width: 92px !important;
+  }
+
+  .story-field {
+    min-height: clamp(200px, 38vh, 320px);
+  }
+
+  /* Hide one to avoid clutter; keep three total with buddy */
+  .story-wiz-d { display: none; }
+
+  .story-wiz-a {
+    left: -2%;
+    top: 12%;
+    width: 100px;
+    animation: story-phone-a 6.8s ease-in-out infinite;
+  }
+  .story-wiz-b {
+    right: -4%;
+    left: auto;
+    top: 28%;
+    width: 108px;
+    animation: story-phone-b 5.8s ease-in-out infinite;
+  }
+  .story-wiz-c {
+    left: 28%;
+    right: auto;
+    top: auto;
+    bottom: 0;
+    width: 96px;
+    animation: story-phone-c 7.2s ease-in-out infinite;
+  }
+}
+
+@keyframes story-fly-title {
+  0%, 100% { transform: translate(0, 0) rotate(-6deg) scale(1); }
+  50% { transform: translate(-8px, -18px) rotate(5deg) scale(1.05); }
+}
+@keyframes story-phone-a {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(22px, -20px) rotate(5deg); }
+}
+@keyframes story-phone-b {
+  0%, 100% { transform: translate(0, 0) rotate(4deg); }
+  50% { transform: translate(-18px, -24px) rotate(-5deg); }
+}
+@keyframes story-phone-c {
+  0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+  50% { transform: translate(14px, -14px) rotate(4deg); }
 }
 
 /* Legacy stage classes kept harmless */
 .quest-stage { display: none; }
 .landing-storybook .quest-stage { display: none; }
-.landing-storybook .story-stage { display: flex; }
+.landing-storybook .story-stage { display: none; }
 
 /* Gate cards */
 .quest-dock {
@@ -1976,15 +2102,37 @@ a:hover { text-decoration: underline; }
 }
 
 .avatar-stage-large {
-  background: linear-gradient(180deg, #e8f0f6 0%, #d8cce8 55%, #b8a0d4 100%);
+  /* basic beige frame — scene fills inside SVG */
+  background: #f5efe4;
   border-radius: 50%;
   width: 240px;
   height: 240px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 4px dashed var(--wood);
-  box-shadow: var(--shadow);
+  border: 3px solid #d4c4a8;
+  box-shadow: 0 4px 14px rgba(90, 80, 112, 0.1);
+  overflow: hidden;
+}
+
+.avatar-stage-large .avatar-scene,
+.avatar-stage-large .mascot-wizard {
+  width: 220px !important;
+  height: 230px !important;
+}
+
+.picker-thumb.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  position: relative;
+}
+
+.picker-lock {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  font-size: 0.75rem;
+  line-height: 1;
 }
 
 /* Sprite avatars (homepage art PNGs) */
@@ -2797,6 +2945,40 @@ a:hover { text-decoration: underline; }
 }
 
 .shop-item-icon-wrap { line-height: 0; margin-bottom: 0.35rem; }
+
+/* Scene background cards in student shop */
+.shop-scene-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.45rem;
+  width: 88px;
+  height: 92px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #d4c4a8;
+  background: #f5efe4;
+  box-shadow: 2px 2px 0 var(--ink, #5a4060);
+}
+.shop-scene-preview .scene-thumb {
+  width: 88px !important;
+  height: 92px !important;
+  display: block;
+}
+.shop-item-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted, #7a6a80);
+  line-height: 1.25;
+  margin: 0.15rem 0 0.35rem;
+  min-height: 1.8em;
+}
+.shop-item-bg .shop-item-name { margin-top: 0.15rem; }
+.picker-note {
+  font-size: 0.78rem;
+  color: var(--text-muted, #7a6a80);
+  margin: 0.5rem 0 0;
+  line-height: 1.35;
+}
 .icon-bg-mint { background: linear-gradient(180deg, var(--mint) 0%, var(--accent-soft) 100%); }
 .icon-bg-peach { background: linear-gradient(180deg, #fff0e4 0%, var(--peach) 100%); }
 .icon-bg-lemon { background: linear-gradient(180deg, var(--daisy) 0%, var(--lemon) 100%); }

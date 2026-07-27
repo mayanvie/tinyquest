@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="landing-page landing-quest landing-storybook">
-  <!-- Soft storybook sky: teal → lilac, floating stars -->
   <div class="story-sky" aria-hidden="true">
     <div class="story-stars" id="story-stars"></div>
     <div class="story-glow g1"></div>
@@ -17,20 +16,22 @@
   <main class="quest-home story-home">
     <header class="quest-hero story-hero">
       <p class="quest-kicker story-kicker">Classroom magic · points · rewards</p>
-      <h1 class="quest-title" aria-label="TinyQuest">
-        <span class="quest-title-tiny">Tiny</span><span class="quest-title-quest">Quest</span>
-      </h1>
+      <div class="story-title-row">
+        <h1 class="quest-title" aria-label="TinyQuest">
+          <span class="quest-title-tiny">Tiny</span><span class="quest-title-quest">Quest</span>
+        </h1>
+        <!-- Mobile: buddy floats up by the title -->
+        <div class="story-wiz story-wiz-buddy" id="wiz-buddy" aria-hidden="true"></div>
+      </div>
       <p class="quest-tagline story-tagline">A sweet points &amp; rewards system for little classrooms</p>
     </header>
 
-    <!-- 4 wizards — same cloak + same hat, different poses (like the ref sheet) -->
-    <section class="story-stage" aria-hidden="true">
-      <div class="story-wizards">
-        <div class="story-wiz wiz-stand" id="wiz-stand"></div>
-        <div class="story-wiz wiz-jump" id="wiz-jump"></div>
-        <div class="story-wiz wiz-tip" id="wiz-tip"></div>
-        <div class="story-wiz wiz-rest" id="wiz-rest"></div>
-      </div>
+    <!-- Floating field: natural scatter, not a 4-corner grid -->
+    <section class="story-field" aria-hidden="true" id="story-field">
+      <div class="story-wiz story-wiz-a" id="wiz-a"></div>
+      <div class="story-wiz story-wiz-b" id="wiz-b"></div>
+      <div class="story-wiz story-wiz-c" id="wiz-c"></div>
+      <div class="story-wiz story-wiz-d" id="wiz-d"></div>
     </section>
 
     <footer class="quest-dock story-dock">
@@ -67,40 +68,62 @@
 
   <script type="module">
     import { isDemoMode } from './js/db.js';
-    import { mascotSVG } from './js/mascot.js?v=30';
+    import { mascotSVG, POSES } from './js/mascot.js?v=31';
 
-    // Unified storybook palette — one cloak, one hat (hat ≠ cloak)
     const LOOK = {
       skin: '#F8E0C8',
-      cloak: '#FFF8F2',   // soft cream robe (like the ref white dress)
-      hat: '#F5D89A',     // soft yellow party cone
-      hair: '#C47850',    // auburn
+      cloak: '#FFF8F2',
+      hat: '#F5D89A',
+      hair: '#C47850',
       accessory: 'none',
     };
 
-    document.getElementById('wiz-stand').innerHTML = mascotSVG({ ...LOOK, pose: 'idle' }, 130);
-    document.getElementById('wiz-jump').innerHTML = mascotSVG({ ...LOOK, pose: 'cheer' }, 140);
-    document.getElementById('wiz-tip').innerHTML = mascotSVG({ ...LOOK, pose: 'tip' }, 130);
-    document.getElementById('wiz-rest').innerHTML = mascotSVG({ ...LOOK, pose: 'sleep' }, 125);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    // Poses that read well when floating / mid-air
+    const AIR = ['cheer', 'jump', 'wave', 'tip'];
+    // Poses that read well lower / calmer
+    const CALM = ['idle', 'sit', 'shy', 'tip', 'wave'];
+    // Near title: energetic
+    const TITLE = ['cheer', 'jump', 'wave'];
+
+    function paint(el, pose, size) {
+      if (!el) return;
+      el.innerHTML = mascotSVG({ ...LOOK, pose }, size);
+      el.dataset.pose = pose;
+    }
+
+    // Buddy by title (esp. phone) — flies near "TinyQuest"
+    paint(document.getElementById('wiz-buddy'), pick(TITLE), 96);
+
+    // Field cast: varied poses + sizes for a natural scatter
+    paint(document.getElementById('wiz-a'), pick(AIR), 118);
+    paint(document.getElementById('wiz-b'), pick(AIR), 132);
+    paint(document.getElementById('wiz-c'), pick(CALM), 110);
+    paint(document.getElementById('wiz-d'), pick(CALM), 100);
 
     document.getElementById('gate-wiz-icon').innerHTML = mascotSVG({
       ...LOOK, pose: 'idle',
     }, 44);
 
-    // Scatter soft stars
+    // Soft stars
     const stars = document.getElementById('story-stars');
-    const n = 22;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < 24; i++) {
       const s = document.createElement('span');
       s.className = 'story-star';
       s.textContent = i % 3 === 0 ? '✦' : '★';
-      s.style.left = (4 + Math.random() * 92) + '%';
-      s.style.top = (6 + Math.random() * 70) + '%';
-      s.style.fontSize = (0.55 + Math.random() * 0.75) + 'rem';
-      s.style.animationDelay = (Math.random() * 2.5) + 's';
-      s.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      s.style.left = (3 + Math.random() * 94) + '%';
+      s.style.top = (4 + Math.random() * 72) + '%';
+      s.style.fontSize = (0.5 + Math.random() * 0.8) + 'rem';
+      s.style.animationDelay = (Math.random() * 2.8) + 's';
+      s.style.opacity = (0.3 + Math.random() * 0.55).toFixed(2);
       stars.appendChild(s);
     }
+
+    // Slight random animation delays so motion isn't synced
+    document.querySelectorAll('.story-wiz').forEach((el) => {
+      el.style.animationDelay = (Math.random() * 2.2).toFixed(2) + 's';
+    });
 
     const hint = document.getElementById('demo-hint');
     if (isDemoMode()) {

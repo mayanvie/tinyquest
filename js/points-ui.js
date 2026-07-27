@@ -7,8 +7,8 @@ import {
   BEHAVIOR_TIER_LABELS, TOAST_UNDO_MS, DELETE_WINDOW_MS, POINT_BEHAVIORS,
 } from './config.js';
 import { escapeHtml, showToast, showToastWithUndo, formatDateTime } from './app.js';
-import { renderAvatar } from './avatar.js?v=29';
-import { emptyState } from './mascot.js?v=29';
+import { renderAvatar } from './avatar.js?v=32';
+import { emptyState } from './mascot.js?v=32';
 import { animatePointsValue } from './ui-effects.js';
 import { icon } from './icons.js';
 

@@ -4,8 +4,9 @@ import {
 } from './db.js';
 import { ITEM_CATEGORIES } from './config.js';
 import { requireStudent, showToast, escapeHtml, formatDateTime, clearSession } from './app.js';
-import { renderAvatar, createAvatarPicker } from './avatar.js?v=29';
-import { emptyState } from './mascot.js?v=29';
+import { renderAvatar, createAvatarPicker } from './avatar.js?v=33';
+import { emptyState } from './mascot.js?v=33';
+import { scenePreviewSvg } from './scenes.js?v=33';
 import { animatePointsValue, sparkleElement, flatItemIcon } from './ui-effects.js';
 import { icon } from './icons.js';
 
@@ -69,14 +70,19 @@ async function renderTab(tab) {
   await refreshStudent();
 
   switch (tab) {
-    case 'profile': renderProfile(view); break;
+    case 'profile': await renderProfile(view); break;
     case 'shop': await renderShop(view); break;
     case 'history': await renderHistory(view); break;
   }
 }
 
-function renderProfile(view) {
+async function renderProfile(view) {
   const cfg = student.avatar_config || { pose: 'idle' };
+  const inv = await getStudentInventory(student.id);
+  const ownedBackgrounds = inv
+    .filter((i) => i.category === 'background' || i.slot === 'background')
+    .map((i) => i.sprite_config?.background)
+    .filter(Boolean);
 
   view.innerHTML = `
     <section class="student-profile">
@@ -106,7 +112,7 @@ function renderProfile(view) {
   createAvatarPicker(document.getElementById('avatar-picker'), draft, (c) => {
     draft = c;
     renderAvatar(document.getElementById('hero-avatar'), draft, { size: 200 });
-  });
+  }, { ownedBackgrounds });
 
   document.getElementById('save-avatar').onclick = async () => {
     student = await updateStudentAvatar(student.id, draft);
@@ -150,10 +156,19 @@ async function renderShop(view) {
     grid.innerHTML = filtered.map((item) => {
       const has = ownedIds.has(item.id);
       const canBuy = student.total_points >= item.price;
+      const isBg = item.category === 'background' || item.slot === 'background';
+      const sceneId = item.sprite_config?.background;
+      const preview = isBg && sceneId
+        ? `<div class="shop-scene-preview">${scenePreviewSvg(sceneId, 88)}</div>`
+        : `<div class="shop-item-icon-wrap">${flatItemIcon(item.icon || 'gift', filtered.indexOf(item))}</div>`;
+      const desc = item.description
+        ? `<div class="shop-item-desc">${escapeHtml(item.description)}</div>`
+        : '';
       return `
-        <div class="shop-item-card student-item">
-          <div class="shop-item-icon-wrap">${flatItemIcon(item.icon || 'gift', filtered.indexOf(item))}</div>
+        <div class="shop-item-card student-item ${isBg ? 'shop-item-bg' : ''}">
+          ${preview}
           <div class="shop-item-name">${escapeHtml(item.name)}</div>
+          ${desc}
           <div class="shop-item-price"><span class="inline-icon">${icon('points', 14)}</span> ${item.price}</div>
           ${has
             ? `<button class="btn btn-sm btn-primary equip-btn" data-id="${item.id}">Equip</button>`

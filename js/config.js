@@ -18,13 +18,14 @@ export const DEFAULT_WEEKLY_LIMITS = {
 
 /**
  * Default student avatar — original purple wizard.
- * avatar_config: { pose, skin, cloak, accessory }
+ * avatar_config: { pose, skin, cloak, accessory, background }
  */
 export const DEFAULT_AVATAR = {
   pose: 'idle',
   skin: 'cream',
   cloak: 'purple',
   accessory: 'none',
+  background: 'none',
 };
 
 export const AVATAR_OPTIONS = {
@@ -129,19 +130,25 @@ export function getDailyCountBehaviors() {
 }
 
 export const ITEM_CATEGORIES = [
-  { id: 'outfit', label: 'Outfits', icon: 'outfit' },
+  { id: 'background', label: 'Backgrounds', icon: 'book' },
   { id: 'accessory', label: 'Accessories', icon: 'accessory' },
   { id: 'pet', label: 'Pets', icon: 'pet' },
+  { id: 'outfit', label: 'Outfits', icon: 'outfit' },
   { id: 'tool', label: 'Tools', icon: 'tool' },
 ];
 
 export const DEMO_SHOP_ITEMS = [
-  { id: 'item1', class_id: 'demo-class-1', name: 'Lavender hoodie', description: 'Cozy warm hoodie', category: 'outfit', slot: 'body', price: 50, sprite_config: { outfit: 'hoodie', outfit_color: 'lavender' }, icon: 'hoodie', is_active: true },
-  { id: 'item2', class_id: 'demo-class-1', name: 'Coral dress', description: 'Cute dress', category: 'outfit', slot: 'body', price: 60, sprite_config: { outfit: 'dress', outfit_color: 'coral' }, icon: 'dress', is_active: true },
-  { id: 'item3', class_id: 'demo-class-1', name: 'Sun hat', description: 'Soft wide-brim hat', category: 'accessory', slot: 'accessory', price: 30, sprite_config: { accessory: 'hat' }, icon: 'hat', is_active: true },
-  { id: 'item4', class_id: 'demo-class-1', name: 'Round glasses', description: 'Look smart', category: 'accessory', slot: 'accessory', price: 25, sprite_config: { accessory: 'glasses' }, icon: 'glasses', is_active: true },
-  { id: 'item5', class_id: 'demo-class-1', name: 'Orange cat', description: 'Cute companion', category: 'pet', slot: 'pet', price: 80, sprite_config: { pet: 'cat' }, icon: 'cat', is_active: true },
-  { id: 'item6', class_id: 'demo-class-1', name: 'White bunny', description: 'Hops beside you', category: 'pet', slot: 'pet', price: 75, sprite_config: { pet: 'bunny' }, icon: 'bunny', is_active: true },
+  // Scenes for avatar frame (buy → equip → shows behind wizard)
+  { id: 'bg_room', class_id: 'demo-class-1', name: 'Cozy room', description: 'Desk, window & a sleepy cat', category: 'background', slot: 'background', price: 40, sprite_config: { background: 'room' }, icon: 'star', is_active: true },
+  { id: 'bg_library', class_id: 'demo-class-1', name: 'Library', description: 'Tall shelves of colorful books', category: 'background', slot: 'background', price: 45, sprite_config: { background: 'library' }, icon: 'book', is_active: true },
+  { id: 'bg_park', class_id: 'demo-class-1', name: 'Sunny park', description: 'Tree, grass & flowers', category: 'background', slot: 'background', price: 40, sprite_config: { background: 'park' }, icon: 'star', is_active: true },
+  { id: 'bg_play', class_id: 'demo-class-1', name: 'Playground', description: 'Slide, sand & a ball', category: 'background', slot: 'background', price: 50, sprite_config: { background: 'playground' }, icon: 'gift', is_active: true },
+  { id: 'bg_cafe', class_id: 'demo-class-1', name: 'Little cafe', description: 'Counter, cups & plants', category: 'background', slot: 'background', price: 55, sprite_config: { background: 'cafe' }, icon: 'gift', is_active: true },
+  // Other demo items
+  { id: 'item3', class_id: 'demo-class-1', name: 'Flower pin', description: 'Cute flower prop', category: 'accessory', slot: 'accessory', price: 25, sprite_config: { accessory: 'flower' }, icon: 'accessory', is_active: true },
+  { id: 'item4', class_id: 'demo-class-1', name: 'Tiny sword', description: 'Play sword prop', category: 'accessory', slot: 'accessory', price: 30, sprite_config: { accessory: 'sword' }, icon: 'star', is_active: true },
+  { id: 'item5', class_id: 'demo-class-1', name: 'Orange cat', description: 'Cute companion prop', category: 'pet', slot: 'accessory', price: 35, sprite_config: { accessory: 'cat' }, icon: 'cat', is_active: true },
+  { id: 'item6', class_id: 'demo-class-1', name: 'Candy prop', description: 'Sweet treat', category: 'accessory', slot: 'accessory', price: 20, sprite_config: { accessory: 'candy' }, icon: 'gift', is_active: true },
 ];
 
 export const DEMO_QUESTS = [

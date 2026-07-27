@@ -5,13 +5,13 @@ import {
 } from './db.js';
 import { ITEM_CATEGORIES } from './config.js';
 import { initPointsUI, renderPointsPage } from './points-ui.js';
-import { emptyState } from './mascot.js?v=29';
+import { emptyState } from './mascot.js?v=32';
 import { flatItemIcon } from './ui-effects.js';
 import { icon } from './icons.js';
 import {
   requireTeacher, todayISO, showToast, escapeHtml, isDemoModeBadge, clearSession, formatDate,
 } from './app.js';
-import { renderAvatar } from './avatar.js?v=29';
+import { renderAvatar } from './avatar.js?v=32';
 
 const NAV = [
   { id: 'attendance', label: 'Attendance', icon: 'attendance' },

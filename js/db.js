@@ -28,6 +28,7 @@ function normalizeAvatarConfig(cfg = {}) {
   const skins = new Set(['cream', 'fair', 'peach', 'honey', 'tan', 'deep']);
   const cloaks = new Set(['purple', 'sky', 'mint', 'coral', 'pink', 'lavender', 'navy', 'lemon']);
   const acc = new Set(['none', 'flower', 'ball', 'star', 'cat', 'sword', 'bow', 'pan_egg', 'heart', 'book', 'candy']);
+  const bgs = new Set(['none', 'room', 'library', 'park', 'playground', 'cafe']);
 
   let accessory = cfg.accessory || 'none';
   if (String(accessory).startsWith('wand_')) accessory = 'none';
@@ -35,8 +36,9 @@ function normalizeAvatarConfig(cfg = {}) {
 
   const skin = skins.has(cfg.skin) ? cfg.skin : (DEFAULT_AVATAR.skin || 'cream');
   const cloak = cloaks.has(cfg.cloak) ? cfg.cloak : (DEFAULT_AVATAR.cloak || 'purple');
+  const background = bgs.has(cfg.background) ? cfg.background : (DEFAULT_AVATAR.background || 'none');
 
-  return { pose, skin, cloak, accessory };
+  return { pose, skin, cloak, accessory, background };
 }
 
 function demoStorage() {
@@ -53,25 +55,37 @@ function demoStorage() {
       if (!data.class.point_settings) {
         data.class.point_settings = { weekly_limits: { ...DEFAULT_WEEKLY_LIMITS } };
       }
-      // English UI + unaccented names v29
-      if (!data.avatar_style_v29) {
+      // always merge missing demo shop items (backgrounds, etc.)
+      if (!Array.isArray(data.shop_items)) data.shop_items = [];
+      const have = new Set(data.shop_items.map((i) => i.id));
+      let shopChanged = false;
+      DEMO_SHOP_ITEMS.forEach((item) => {
+        if (!have.has(item.id)) {
+          data.shop_items.push({ ...item });
+          shopChanged = true;
+        }
+      });
+
+      // one-time avatar seed rename + normalize
+      if (!data.avatar_style_v32) {
         const seed = Object.fromEntries(DEMO_STUDENTS.map((s) => [s.id, { avatar_config: s.avatar_config, name: s.name }]));
         data.students = data.students.map((s) => ({
           ...s,
           name: seed[s.id]?.name || s.name,
           avatar_config: seed[s.id]
-            ? { ...seed[s.id].avatar_config }
+            ? normalizeAvatarConfig(seed[s.id].avatar_config)
             : normalizeAvatarConfig(s.avatar_config),
         }));
         if (data.class) data.class.name = DEMO_CLASS.name;
-        data.avatar_style_v29 = true;
-        localStorage.setItem(KEY, JSON.stringify(data));
+        data.avatar_style_v32 = true;
+        shopChanged = true;
       } else {
         data.students = data.students.map((s) => ({
           ...s,
           avatar_config: normalizeAvatarConfig(s.avatar_config),
         }));
       }
+      if (shopChanged) localStorage.setItem(KEY, JSON.stringify(data));
       return data;
     }
     const data = {
@@ -715,10 +729,10 @@ export async function purchaseItem(studentId, itemId, classId) {
     const data = store.load();
     const student = data.students.find((s) => s.id === studentId);
     const item = data.shop_items.find((i) => i.id === itemId);
-    if (!student || !item) throw new Error('Không tìm thấy');
-    if (student.total_points < item.price) throw new Error('Không đủ điểm');
+    if (!student || !item) throw new Error('Item not found');
+    if (student.total_points < item.price) throw new Error('Not enough points');
     if (data.inventory.some((i) => i.student_id === studentId && i.item_id === itemId)) {
-      throw new Error('Đã sở hữu vật phẩm này');
+      throw new Error('You already own this item');
     }
     data.inventory.push({ id: `inv${Date.now()}`, student_id: studentId, item_id: itemId, purchased_at: new Date().toISOString() });
     const tx = {
@@ -726,7 +740,7 @@ export async function purchaseItem(studentId, itemId, classId) {
       student_id: studentId,
       class_id: classId,
       amount: -item.price,
-      reason: `Mua: ${item.name}`,
+      reason: `Bought: ${item.name}`,
       category: 'shop_purchase',
       created_at: new Date().toISOString(),
     };
@@ -737,18 +751,18 @@ export async function purchaseItem(studentId, itemId, classId) {
   }
   const { data: item } = await supabase.from('shop_items').select('*').eq('id', itemId).single();
   const { data: student } = await supabase.from('students').select('total_points').eq('id', studentId).single();
-  if (student.total_points < item.price) throw new Error('Không đủ điểm');
+  if (student.total_points < item.price) throw new Error('Not enough points');
   await supabase.from('student_inventory').insert({ student_id: studentId, item_id: itemId });
-  await addPointTransaction(studentId, classId, -item.price, `Mua: ${item.name}`, 'shop_purchase');
+  await addPointTransaction(studentId, classId, -item.price, `Bought: ${item.name}`, 'shop_purchase');
   return item;
 }
 
 export async function equipItem(studentId, item) {
   const student = await getStudent(studentId);
-  if (!student) throw new Error('Không tìm thấy học sinh');
-  // shop items may set pose via sprite_config; always normalize to { pose }
+  if (!student) throw new Error('Student not found');
+  // merge sprite_config (e.g. background / accessory) into avatar_config
   const config = normalizeAvatarConfig({ ...student.avatar_config, ...item.sprite_config });
-  const equipped = { ...student.equipped_items, [item.slot]: item.id };
+  const equipped = { ...student.equipped_items, [item.slot || 'background']: item.id };
   if (DEMO_MODE) {
     const store = demoStorage();
     const data = store.load();

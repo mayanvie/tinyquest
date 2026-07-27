@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student enter — TinyQuest</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=33" />
 </head>
 <body>
   <main class="auth-page">
@@ -32,8 +32,8 @@
   <script type="module">
     import { initDb, getClassByCode, getStudents, isDemoMode } from './js/db.js';
     import { saveClassContext, saveStudentContext, setRole, showToast, escapeHtml } from './js/app.js';
-    import { renderAvatar } from './js/avatar.js?v=29';
-    import { mascotSVG } from './js/mascot.js?v=29';
+    import { renderAvatar } from './js/avatar.js?v=33';
+    import { mascotSVG } from './js/mascot.js?v=33';
 
     document.getElementById('auth-mascot').innerHTML = mascotSVG('happy', 110);
 
