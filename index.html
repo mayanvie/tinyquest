@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -20,7 +20,11 @@
       min-height: 100vh;
       font-family: Nunito, system-ui, sans-serif;
       color: var(--ink);
-      background: var(--pink-paper) url("preview-stickers/paper.jpg") center / cover;
+      background-color: var(--pink-paper);
+      background-image:
+        linear-gradient(#f0b8c8 1px, transparent 1px),
+        linear-gradient(90deg, #f0b8c8 1px, transparent 1px);
+      background-size: 22px 22px;
     }
 
     .page {
@@ -222,3 +226,4 @@
   </main>
 </body>
 </html>
+
