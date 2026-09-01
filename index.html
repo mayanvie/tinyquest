@@ -1,134 +1,224 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TinyQuest — Classroom Rewards</title>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body class="landing-page landing-quest landing-storybook">
-  <div class="story-sky" aria-hidden="true">
-    <div class="story-stars" id="story-stars"></div>
-    <div class="story-glow g1"></div>
-    <div class="story-glow g2"></div>
-  </div>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink-paper: #f7d4dc;
+      --hot: #ff6aa2;
+      --mint: #8fd9b4;
+      --cream: #fff7f2;
+      --ink: #2a2428;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: Nunito, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--pink-paper) url("preview-stickers/paper.jpg") center / cover;
+    }
 
-  <main class="quest-home story-home">
-    <header class="quest-hero story-hero">
-      <p class="quest-kicker story-kicker">Classroom magic · points · rewards</p>
-      <div class="story-title-row">
-        <h1 class="quest-title" aria-label="TinyQuest">
-          <span class="quest-title-tiny">Tiny</span><span class="quest-title-quest">Quest</span>
-        </h1>
-        <!-- Mobile: buddy floats up by the title -->
-        <div class="story-wiz story-wiz-buddy" id="wiz-buddy" aria-hidden="true"></div>
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.9rem 1rem 2rem;
+    }
+
+    .cloud {
+      display: inline-block;
+      background: #ffb3d0;
+      color: #fff;
+      font-family: Fredoka, Nunito, sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      line-height: 1.15;
+      text-align: center;
+      padding: 0.55rem 0.9rem;
+      border-radius: 60% 70% 65% 75% / 70% 60% 80% 65%;
+    }
+
+    .top-note { display: none; }
+
+    /* TinyQuest + cards — first thing you see */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(200px, 260px) 1fr minmax(200px, 260px);
+      gap: 0.85rem;
+      align-items: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .mark-card {
+      background: var(--cream);
+      border: 3px solid #fff;
+      outline: 2px solid #ff8ab8;
+      border-radius: 40px;
+      padding: 0.7rem 1rem 0.85rem;
+      text-align: center;
+      box-shadow: 0 10px 0 #ffc1d8;
+      transform: rotate(-1.5deg);
+    }
+    .mark-card .kicker {
+      font-size: 0.78rem;
+      color: var(--hot);
+      font-weight: 800;
+    }
+    .mark-card h1 {
+      font-family: Fredoka, Nunito, sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.6rem, 7vw, 4.4rem);
+      line-height: 0.9;
+      color: var(--hot);
+      letter-spacing: -0.03em;
+      text-shadow:
+        3px 3px 0 #fff,
+        -2px 0 0 #fff,
+        0 -2px 0 #fff,
+        4px 6px 0 #ffc1d8;
+    }
+    .mark-card .sip {
+      margin-top: 0.3rem;
+      font-style: italic;
+      color: #c45b86;
+      font-weight: 700;
+    }
+
+    .facts {
+      background: var(--cream);
+      border: 3px solid #fff;
+      outline: 2px solid #8fd9b4;
+      border-radius: 18px;
+      padding: 0.6rem 0.7rem 0.7rem;
+      font-size: 0.68rem;
+      color: #3a3034;
+      transform: rotate(-2deg);
+    }
+    .facts h3 {
+      font-family: Fredoka, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--hot);
+      border-bottom: 5px solid #ffb3d0;
+      padding-bottom: 0.1rem;
+      margin-bottom: 0.22rem;
+      line-height: 1;
+    }
+    .facts .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.3rem;
+      padding: 0.12rem 0;
+      border-bottom: 1px dashed #f0b8cc;
+    }
+    .facts .row.heavy { font-weight: 800; }
+    .facts .fine {
+      margin-top: 0.3rem;
+      font-size: 0.55rem;
+      line-height: 1.3;
+      color: #9a667c;
+    }
+
+    .gates {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .gate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--cream);
+      border: 3px solid #fff;
+      outline: 2px solid #ff8ab8;
+      border-radius: 999px;
+      color: var(--hot);
+      text-decoration: none;
+      font-weight: 800;
+      box-shadow: 0 6px 0 #ffc1d8;
+      transform: rotate(1.5deg);
+    }
+    .gate:nth-child(2) { transform: rotate(-1.5deg); }
+    .gate small { display: block; font-size: 0.68rem; color: #9a667c; font-weight: 700; }
+    .gate .go { font-family: Fredoka, sans-serif; font-size: 1.2rem; }
+
+    .sheet {
+      display: grid;
+      grid-template-columns: 0.9fr 1.2fr 0.9fr;
+      gap: 0.8rem 1rem;
+      align-items: start;
+    }
+    .pic { width: 100%; display: block; border-radius: 8px; }
+    .diecut {
+      width: min(220px, 100%);
+      display: block;
+      margin: 0 auto;
+      filter: drop-shadow(0 8px 12px rgba(80, 30, 50, 0.12));
+    }
+    .col { text-align: center; }
+    .col .cloud { margin-bottom: 0.4rem; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+      .mark-card, .facts, .gate { transform: none; }
+      .sheet { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <aside class="facts">
+        <h3>Classroom Facts</h3>
+        <div class="row heavy"><span>Serving Size 1 class</span><span>LOP3A</span></div>
+        <div class="row heavy"><span>Joy</span><span>100%</span></div>
+        <div class="row"><span>Kindness</span><span>High</span></div>
+        <div class="row"><span>Homework</span><span>0g</span></div>
+        <div class="row"><span>Sparkle</span><span>∞</span></div>
+        <div class="row"><span>Quests</span><span>Daily</span></div>
+        <div class="row"><span>Stickers</span><span>Juicy</span></div>
+        <p class="fine">Contains 100% classroom juice. Percent daily values based on a 2000-smile diet.</p>
+      </aside>
+
+      <div class="mark-card">
+        <p class="kicker">carefree classroom</p>
+        <h1>TinyQuest</h1>
+        <p class="sip">just here for a good time</p>
       </div>
-      <p class="quest-tagline story-tagline">A sweet points &amp; rewards system for little classrooms</p>
+
+      <nav class="gates">
+        <a class="gate" href="teacher-login.html">
+          <span>Teacher’s room<small>Class · points · quests</small></span>
+          <span class="go">→</span>
+        </a>
+        <a class="gate" href="student-enter.html">
+          <span>Student gate<small>Points · stickers · shop</small></span>
+          <span class="go">→</span>
+        </a>
+      </nav>
     </header>
 
-    <!-- Floating field: natural scatter, not a 4-corner grid -->
-    <section class="story-field" aria-hidden="true" id="story-field">
-      <div class="story-wiz story-wiz-a" id="wiz-a"></div>
-      <div class="story-wiz story-wiz-b" id="wiz-b"></div>
-      <div class="story-wiz story-wiz-c" id="wiz-c"></div>
-      <div class="story-wiz story-wiz-d" id="wiz-d"></div>
-    </section>
-
-    <footer class="quest-dock story-dock">
-      <div class="quest-gates">
-        <a href="teacher-login.html" class="quest-gate gate-teacher">
-          <span class="quest-gate-emoji" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="36" height="36" fill="none">
-              <rect x="8" y="18" width="32" height="22" rx="4" fill="#F5E6A0" stroke="#5A5070" stroke-width="2"/>
-              <path d="M6 20 L24 8 L42 20" fill="#E8D4F0" stroke="#5A5070" stroke-width="2" stroke-linejoin="round"/>
-              <rect x="20" y="26" width="8" height="14" rx="1.5" fill="#B8A0E0" stroke="#5A5070" stroke-width="1.5"/>
-            </svg>
-          </span>
-          <span class="quest-gate-copy">
-            <span class="quest-gate-label">Teacher's room</span>
-            <span class="quest-gate-title">Teacher login</span>
-            <span class="quest-gate-hint">Class · points · quests</span>
-          </span>
-          <span class="quest-gate-go">→</span>
-        </a>
-
-        <a href="student-enter.html" class="quest-gate gate-student">
-          <span class="quest-gate-emoji" aria-hidden="true" id="gate-wiz-icon"></span>
-          <span class="quest-gate-copy">
-            <span class="quest-gate-label">Student gate</span>
-            <span class="quest-gate-title">Student enter</span>
-            <span class="quest-gate-hint">Points · avatar · shop</span>
-          </span>
-          <span class="quest-gate-go">→</span>
-        </a>
+    <section class="sheet">
+      <div class="col">
+        <span class="cloud">little things</span>
+        <img class="pic" src="preview-stickers/grid.jpg" alt="Cute classroom stickers" />
       </div>
-      <p class="quest-hint" id="demo-hint"></p>
-    </footer>
+      <div class="col">
+        <span class="cloud">artprint</span>
+        <img class="pic" src="preview-stickers/sheet.jpg" alt="TinyQuest sticker artprint" />
+      </div>
+      <div class="col">
+        <span class="cloud">die cut</span>
+        <img class="diecut" src="preview-stickers/kid.jpg" alt="Star-hat kid sticker" />
+        <img class="diecut" src="preview-stickers/star.jpg" alt="Star buddy sticker" />
+      </div>
+    </section>
   </main>
-
-  <script type="module">
-    import { isDemoMode } from './js/db.js';
-    import { mascotSVG, POSES } from './js/mascot.js?v=31';
-
-    const LOOK = {
-      skin: '#F8E0C8',
-      cloak: '#FFF8F2',
-      hat: '#F5D89A',
-      hair: '#C47850',
-      accessory: 'none',
-    };
-
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-    // Poses that read well when floating / mid-air
-    const AIR = ['cheer', 'jump', 'wave', 'tip'];
-    // Poses that read well lower / calmer
-    const CALM = ['idle', 'sit', 'shy', 'tip', 'wave'];
-    // Near title: energetic
-    const TITLE = ['cheer', 'jump', 'wave'];
-
-    function paint(el, pose, size) {
-      if (!el) return;
-      el.innerHTML = mascotSVG({ ...LOOK, pose }, size);
-      el.dataset.pose = pose;
-    }
-
-    // Buddy by title (esp. phone) — flies near "TinyQuest"
-    paint(document.getElementById('wiz-buddy'), pick(TITLE), 96);
-
-    // Field cast: varied poses + sizes for a natural scatter
-    paint(document.getElementById('wiz-a'), pick(AIR), 118);
-    paint(document.getElementById('wiz-b'), pick(AIR), 132);
-    paint(document.getElementById('wiz-c'), pick(CALM), 110);
-    paint(document.getElementById('wiz-d'), pick(CALM), 100);
-
-    document.getElementById('gate-wiz-icon').innerHTML = mascotSVG({
-      ...LOOK, pose: 'idle',
-    }, 44);
-
-    // Soft stars
-    const stars = document.getElementById('story-stars');
-    for (let i = 0; i < 24; i++) {
-      const s = document.createElement('span');
-      s.className = 'story-star';
-      s.textContent = i % 3 === 0 ? '✦' : '★';
-      s.style.left = (3 + Math.random() * 94) + '%';
-      s.style.top = (4 + Math.random() * 72) + '%';
-      s.style.fontSize = (0.5 + Math.random() * 0.8) + 'rem';
-      s.style.animationDelay = (Math.random() * 2.8) + 's';
-      s.style.opacity = (0.3 + Math.random() * 0.55).toFixed(2);
-      stars.appendChild(s);
-    }
-
-    // Slight random animation delays so motion isn't synced
-    document.querySelectorAll('.story-wiz').forEach((el) => {
-      el.style.animationDelay = (Math.random() * 2.2).toFixed(2) + 's';
-    });
-
-    const hint = document.getElementById('demo-hint');
-    if (isDemoMode()) {
-      hint.textContent = 'Demo: class code LOP3A — try both teacher & student flows!';
-    }
-  </script>
 </body>
 </html>
